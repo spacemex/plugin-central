@@ -4,6 +4,7 @@ import {Geist, Geist_Mono} from "next/font/google";
 
 import {ThemeProvider} from "@/components/providers/theme-provider";
 import {Navbar} from "@/components/layout/navbar";
+import {Footer} from "@/components/layout/footer";
 
 import "./globals.css";
 
@@ -47,6 +48,7 @@ export default function RootLayout({children}: LayoutProps<"/">) {
                 {children}
             </div>
 
+            <Footer/>
         </ThemeProvider>
         </body>
         </html>
