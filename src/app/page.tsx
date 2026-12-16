@@ -1,3 +1,5 @@
+import {ThemeSwitcher} from "@/components/ui/theme-switcher";
+
 export default function Home() {
     const colors = [
         {name: "Background", style: "bg-background"},
@@ -30,8 +32,12 @@ export default function Home() {
                     and mods with the community.
                 </p>
 
-                <div className="mt-6 inline-flex rounded-xl bg-surface px-4 py-2">
-                    Theme system initialized
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <ThemeSwitcher/>
+
+                    <div className="rounded-xl bg-surface px-4 py-2">
+                        Theme system initialized
+                    </div>
                 </div>
             </section>
 
