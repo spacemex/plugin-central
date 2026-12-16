@@ -1,4 +1,4 @@
-
+import {demoProjects} from "@/lib/demo-projects";
 import {
     Search,
     Download,
@@ -7,10 +7,9 @@ import {
     Settings,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { ThemeSwitcher } from "@/components/ui/theme-switcher";
+import {Button} from "@/components/ui/button";
+import {Input} from "@/components/ui/input";
+import {Badge} from "@/components/ui/badge";
 
 import {
     Island,
@@ -19,12 +18,11 @@ import {
     IslandDescription,
 } from "@/components/ui/island";
 
-import { ProjectCard } from "@/components/projects/project-card";
+import {ProjectCard} from "@/components/projects/project-card";
 
 export default function Home() {
     return (
-        <main className="mx-auto flex min-h-screen w-full
-                         max-w-6xl flex-col gap-6 p-6">
+        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
 
             {/* Welcome */}
             <Island padding="lg">
@@ -40,10 +38,6 @@ export default function Home() {
                     Discover, publish, and share Minecraft plugins
                     and mods with the community.
                 </p>
-
-                <div className="mt-6">
-                    <ThemeSwitcher />
-                </div>
             </Island>
 
             {/* Buttons */}
@@ -58,12 +52,12 @@ export default function Home() {
 
                 <div className="flex flex-wrap items-center gap-3">
                     <Button>
-                        <Download size={16} />
+                        <Download size={16}/>
                         Download
                     </Button>
 
                     <Button variant="secondary">
-                        <Plus size={16} />
+                        <Plus size={16}/>
                         Create Project
                     </Button>
 
@@ -76,7 +70,7 @@ export default function Home() {
                     </Button>
 
                     <Button variant="danger">
-                        <Trash2 size={16} />
+                        <Trash2 size={16}/>
                         Delete
                     </Button>
 
@@ -89,7 +83,7 @@ export default function Home() {
                         size="icon"
                         aria-label="Settings"
                     >
-                        <Settings size={18} />
+                        <Settings size={18}/>
                     </Button>
                 </div>
 
@@ -111,40 +105,12 @@ export default function Home() {
                 </IslandHeader>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-
-                    <div className="relative">
-                        <Search
-                            size={18}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute
-                                       left-3 top-1/2
-                                       -translate-y-1/2 text-muted"
+                    {demoProjects.map((project) => (
+                        <ProjectCard
+                            key={project.slug}
+                            {...project}
                         />
-
-                        <Input
-                            type="search"
-                            aria-label="Search projects"
-                            placeholder="Search plugins and mods..."
-                            className="pl-10"
-                        />
-                    </div>
-
-                    <Input
-                        aria-label="Username"
-                        placeholder="Username"
-                    />
-
-                    <Input
-                        type="email"
-                        aria-label="Email address"
-                        placeholder="Email address"
-                    />
-
-                    <Input
-                        aria-label="Disabled input"
-                        placeholder="Disabled input"
-                        disabled
-                    />
+                    ))}
                 </div>
             </Island>
 

@@ -1,7 +1,9 @@
 import type {Metadata} from "next";
+import {Suspense} from "react";
 import {Geist, Geist_Mono} from "next/font/google";
 
 import {ThemeProvider} from "@/components/providers/theme-provider";
+import {Navbar} from "@/components/layout/navbar";
 
 import "./globals.css";
 
@@ -31,9 +33,20 @@ export default function RootLayout({children}: LayoutProps<"/">) {
             suppressHydrationWarning
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         >
-        <body className="min-h-full flex flex-col">
+        <body className="flex min-h-dvh flex-col">
         <ThemeProvider>
-            {children}
+            <Suspense fallback={
+                           <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
+                              <div className="h-16 rounded-2xl bg-mantle lg:h-28"/>
+                          </div>
+                      }>
+                <Navbar/>
+            </Suspense>
+
+            <div className="flex flex-1 flex-col">
+                {children}
+            </div>
+
         </ThemeProvider>
         </body>
         </html>
