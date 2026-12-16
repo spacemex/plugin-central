@@ -1,188 +1,46 @@
-import {demoProjects} from "@/lib/demo-projects";
-import {
-    Search,
-    Download,
-    Plus,
-    Trash2,
-    Settings,
-} from "lucide-react";
-
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import {Badge} from "@/components/ui/badge";
-
-import {
-    Island,
-    IslandHeader,
-    IslandTitle,
-    IslandDescription,
-} from "@/components/ui/island";
-
-import {ProjectCard} from "@/components/projects/project-card";
+import {Hero} from "@/components/home/hero";
+import {CategoryCard} from "@/components/home/category-card";
+import {FeaturedProjects} from "@/components/home/featured-projects";
+import {CreatorSection} from "@/components/home/creator-section";
 
 export default function Home() {
     return (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
+        <main className="mx-auto flex w-full max-w-6xl
+                         flex-1 flex-col gap-8
+                         p-4 sm:p-6">
 
-            {/* Welcome */}
-            <Island padding="lg">
-                <p className="mb-2 text-sm font-semibold text-primary">
-                    DEVELOPMENT PREVIEW
-                </p>
+            {/* Hero section */}
+            <Hero/>
 
-                <h1 className="text-4xl font-bold sm:text-5xl">
-                    Plugin Central
-                </h1>
-
-                <p className="mt-3 text-muted">
-                    Discover, publish, and share Minecraft plugins
-                    and mods with the community.
-                </p>
-            </Island>
-
-            {/* Buttons */}
-            <Island>
-                <IslandHeader>
-                    <IslandTitle>Buttons</IslandTitle>
-
-                    <IslandDescription>
-                        Reusable button variants and sizes.
-                    </IslandDescription>
-                </IslandHeader>
-
-                <div className="flex flex-wrap items-center gap-3">
-                    <Button>
-                        <Download size={16}/>
-                        Download
-                    </Button>
-
-                    <Button variant="secondary">
-                        <Plus size={16}/>
-                        Create Project
-                    </Button>
-
-                    <Button variant="outline">
-                        Outline
-                    </Button>
-
-                    <Button variant="ghost">
-                        Ghost
-                    </Button>
-
-                    <Button variant="danger">
-                        <Trash2 size={16}/>
-                        Delete
-                    </Button>
-
-                    <Button disabled>
-                        Disabled
-                    </Button>
-
-                    <Button
-                        variant="secondary"
-                        size="icon"
-                        aria-label="Settings"
+            {/* Project categories */}
+            <section
+                aria-labelledby="project-categories"
+                className="space-y-5"
+            >
+                <div>
+                    <h2
+                        id="project-categories"
+                        className="text-2xl font-bold sm:text-3xl"
                     >
-                        <Settings size={18}/>
-                    </Button>
+                        Find your next adventure
+                    </h2>
+
+                    <p className="mt-2 text-sm text-muted">
+                        Explore our Minecraft project categories.
+                    </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <Button size="sm">Small</Button>
-                    <Button size="md">Medium</Button>
-                    <Button size="lg">Large</Button>
+                <div className="grid gap-4 md:grid-cols-2">
+                    <CategoryCard type="plugin"/>
+                    <CategoryCard type="mod"/>
                 </div>
-            </Island>
+            </section>
 
+            {/* Featured projects */}
+            <FeaturedProjects/>
 
-            {/* Inputs */}
-            <Island>
-                <IslandHeader>
-                    <IslandTitle>Inputs</IslandTitle>
-
-                    <IslandDescription>
-                        Text fields and search components.
-                    </IslandDescription>
-                </IslandHeader>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-
-                    <div className="relative">
-                        <Search
-                            size={18}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-                        />
-
-                        <Input
-                            type="search"
-                            aria-label="Search projects"
-                            placeholder="Search plugins and mods..."
-                            className="pl-10"
-                        />
-                    </div>
-
-                    <Input
-                        aria-label="Username"
-                        placeholder="Username"
-                    />
-
-                    <Input
-                        type="email"
-                        aria-label="Email address"
-                        placeholder="Email address"
-                    />
-
-                    <Input
-                        aria-label="Disabled input"
-                        placeholder="Disabled input"
-                        disabled
-                    />
-
-                </div>
-            </Island>
-
-            {/* Badges */}
-            <Island>
-                <IslandHeader>
-                    <IslandTitle>Badges</IslandTitle>
-
-                    <IslandDescription>
-                        Project categories and statuses.
-                    </IslandDescription>
-                </IslandHeader>
-
-                <div className="flex flex-wrap gap-2">
-                    <Badge>Default</Badge>
-                    <Badge variant="primary">Premium</Badge>
-                    <Badge variant="success">Approved</Badge>
-                    <Badge variant="danger">Rejected</Badge>
-                    <Badge variant="warning">Pending</Badge>
-                    <Badge variant="info">Mod</Badge>
-                </div>
-            </Island>
-
-
-            {/* Project Cards */}
-            <Island>
-                <IslandHeader>
-                    <IslandTitle>Project Cards</IslandTitle>
-
-                    <IslandDescription>
-                        Example projects for testing our components.
-                        These are not real listings.
-                    </IslandDescription>
-                </IslandHeader>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                    {demoProjects.map((project) => (
-                        <ProjectCard
-                            key={project.slug}
-                            {...project}
-                        />
-                    ))}
-                </div>
-            </Island>
+            {/* Creator section */}
+            <CreatorSection/>
 
         </main>
     );
