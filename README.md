@@ -41,6 +41,42 @@ Plugin Central is currently under active development.
     cd plugin-central
     npm ci
 
+### Local Database
+
+Plugin Central uses PostgreSQL 17 running through Docker Compose.
+
+Copy `.env.example` to `.env` and configure a private database
+password before starting the database.
+
+Start PostgreSQL:
+
+    npm run db:up
+
+Check database status:
+
+    npm run db:status
+
+Open the PostgreSQL shell:
+
+    npm run db:shell
+
+View database logs:
+
+    npm run db:logs
+
+Stop PostgreSQL:
+
+    npm run db:stop
+
+The local database is accessible at 127.0.0.1:5433.
+
+Database files are stored in a persistent Docker volume.
+
+Never commit the `.env` file or real credentials.
+
+Do not run `docker compose down -v` unless you intend
+to permanently delete the local database.
+
 ### Development
 
     npm run dev
