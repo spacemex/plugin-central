@@ -48,4 +48,3 @@ next-env.d.ts
 
 # Generated Prisma Client
 /src/generated/prisma/
-/prisma/migrations
