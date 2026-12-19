@@ -45,3 +45,7 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /playwright/.cache/
+
+# Generated Prisma Client
+/src/generated/prisma/
+/prisma/migrations

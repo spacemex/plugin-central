@@ -26,6 +26,9 @@ Plugin Central is currently under active development.
 - Catppuccin
 - Lucide React
 - Playwright
+- Docker Compose
+- PostgreSQL 17
+- Prisma ORM 7
 
 ## Getting Started
 
@@ -34,6 +37,7 @@ Plugin Central is currently under active development.
 - Node.js 24
 - npm
 - Git
+- Docker with Docker Compose
 
 ### Installation
 
@@ -76,6 +80,41 @@ Never commit the `.env` file or real credentials.
 
 Do not run `docker compose down -v` unless you intend
 to permanently delete the local database.
+
+### Prisma ORM
+
+Generate the Prisma Client after installing dependencies:
+
+    npm run db:generate
+
+Apply existing database migrations:
+
+    npm run db:deploy
+
+Verify database connectivity:
+
+    npm run db:check
+
+Open the graphical database explorer:
+
+    npm run db:studio
+
+### Modifying the Database Schema
+
+Edit `prisma/schema.prisma`, then run:
+
+    npm run db:format
+    npm run db:validate
+    npm run db:migrate -- --name descriptive_migration_name
+    npm run db:generate
+    npm run db:check
+
+Commit all schema and migration changes.
+
+Do not commit generated Prisma Client files or private
+environment variables.
+
+Never reset a database unless you intend to erase its data.
 
 ### Development
 

@@ -1,0 +1,16 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model MinecraftVersion {
+  id      String @id @default(cuid())
+  version String @unique
+
+  @@map("minecraft_versions")
+}
