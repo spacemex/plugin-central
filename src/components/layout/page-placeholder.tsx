@@ -11,7 +11,7 @@ interface PagePlaceholderProps {
 
 export function PagePlaceholder({title, description,}: PagePlaceholderProps) {
     return (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center p-6">
+        <main className="page-shell flex flex-1 items-center justify-center py-6">
 
             <Island
                 variant="outline"

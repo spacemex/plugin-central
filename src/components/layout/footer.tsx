@@ -26,7 +26,7 @@ const legalLinks = [
 
 export function Footer() {
     return (
-        <footer className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-6">
+        <footer className="page-shell pb-4">
 
             <Island
                 padding="none"
@@ -76,21 +76,21 @@ export function Footer() {
                     </div>
 
                     {/* Footer sections */}
-                    <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
-
+                    <div className="grid min-w-0 grid-cols-1 gap-6 min-[380px]:grid-cols-2 sm:grid-cols-3">
                         {/* Platform */}
                         <nav aria-label="Footer navigation">
                             <h2 className="mb-4 text-sm font-semibold">
                                 Platform
                             </h2>
 
-                            <ul className="space-y-3">
+                            <ul className="space-y-1">
                                 {platformLinks.map((link) => (
                                     <li key={link.href}>
                                         <Link
                                             href={link.href}
-                                            className="text-sm text-muted transition-colors hover:text-primary"
-                                        >
+                                            className="inline-flex min-h-11 items-center rounded-md
+           py-2 text-sm text-muted transition-colors
+           hover:text-primary"                                        >
                                             {link.label}
                                         </Link>
                                     </li>

@@ -36,7 +36,7 @@ export default function UIShowcasePage() {
     }
 
     return (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
+        <main className="page-shell flex flex-1 flex-col gap-6 py-4 sm:py-6">
 
             {/* Welcome */}
             <Island padding="lg">

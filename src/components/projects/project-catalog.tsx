@@ -35,9 +35,9 @@ export function ProjectCatalog({title, description, type, query = "",}: ProjectC
     });
 
     return (
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 p-4 sm:p-6">
+        <main className="page-shell flex flex-1 flex-col gap-6 py-4 sm:py-6">
 
-            <Island padding="lg">
+            <Island padding="none" className="p-5 sm:p-8">
                 <h1 className="text-3xl font-bold sm:text-4xl">
                     {title}
                 </h1>
@@ -53,7 +53,7 @@ export function ProjectCatalog({title, description, type, query = "",}: ProjectC
 
             <Island>
                 <IslandHeader>
-                    <IslandTitle>
+                    <IslandTitle className="wrap-anywhere">
                         {normalizedQuery ? `Search results for "${query.trim()}"` : "Available projects"}
                     </IslandTitle>
 
@@ -64,7 +64,7 @@ export function ProjectCatalog({title, description, type, query = "",}: ProjectC
                 </IslandHeader>
 
                 {projects.length > 0 ? (
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid min-w-0 gap-4 md:grid-cols-2">
                         {projects.map((project) => (
                             <ProjectCard
                                 key={project.slug}

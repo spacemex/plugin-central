@@ -14,7 +14,7 @@ export function Hero() {
     return (
         <Island
             padding="none"
-            className="relative overflow-hidden p-6 sm:p-10 lg:p-12"
+            className="relative overflow-hidden p-5 sm:p-10 lg:p-12"
         >
             {/* Decorative background */}
             <div
@@ -22,15 +22,15 @@ export function Hero() {
                 className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-primary/10 blur-3xl"
             />
 
-            <div className="relative grid items-center gap-10 lg:grid-cols-[3fr_2fr]">
+            <div className="relative grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
 
                 {/* Hero content */}
-                <div>
+                <div className="min-w-0">
                     <Badge variant="primary">
                         Built for the Minecraft community
                     </Badge>
 
-                    <h1 className="mt-6 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                    <h1 className="mt-6 text-3xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
                         Your world.
                         <span className="block text-primary">
                             Your possibilities.
@@ -42,13 +42,12 @@ export function Hero() {
                         and share your creations with the community.
                         Everything starts with Plugin Central.
                     </p>
-
                     {/* Search */}
                     <Form
                         action="/discover"
                         role="search"
                         aria-label="Homepage project search"
-                        className="mt-8 flex max-w-xl gap-2"
+                        className="mt-8 flex max-w-xl flex-col gap-2 sm:flex-row"
                     >
                         <div className="relative min-w-0 flex-1">
                             <Search
@@ -70,7 +69,7 @@ export function Hero() {
                         <Button
                             type="submit"
                             size="lg"
-                            className="px-4 sm:px-6"
+                            className="w-full px-4 sm:w-auto sm:px-6"
                         >
                             Search
                         </Button>

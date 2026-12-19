@@ -34,11 +34,11 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
     return (
         <Island
             variant="outline"
-            className="flex h-full flex-col gap-4"
+            className="flex h-full min-w-0 flex-col gap-4"
         >
             {/* Project information */}
             <div className="flex items-start gap-3">
-                <div className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-surface">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-surface sm:size-16">
                     <ProjectIcon
                         size={30}
                         className="text-primary"
@@ -47,11 +47,11 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
                 </div>
 
                 <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg font-semibold">
+                    <h3 className="line-clamp-2 wrap-anywhere text-base font-semibold sm:text-lg">
                         {name}
                     </h3>
 
-                    <p className="truncate text-sm text-muted">
+                    <p className="line-clamp-1 wrap-anywhere text-sm text-muted">
                         by {author}
                     </p>
 
@@ -68,7 +68,7 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
             </div>
 
             {/* Project description */}
-            <p className="line-clamp-3 break-words text-sm text-muted">
+            <p className="line-clamp-3 wrap-anywhere text-sm text-muted">
                 {summary}
             </p>
 
@@ -84,26 +84,43 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
                 ))}
             </div>
 
+
             {/* Statistics */}
-            <div className="mt-auto flex flex-wrap items-center gap-4 border-t border-border/50 pt-4">
-                <div className="flex items-center gap-1.5 text-sm text-muted">
-                    <Download size={16} aria-hidden="true"/>
-                    <span>
-                        {numberFormatter.format(downloads)} downloads
-                    </span>
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-4">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+
+                    <div className="flex items-center gap-1.5 text-sm text-muted">
+                        <Download
+                            size={16}
+                            className="shrink-0"
+                            aria-hidden="true"
+                        />
+
+                        <span>
+                {numberFormatter.format(downloads)} downloads
+            </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-sm text-muted">
+                        <Heart
+                            size={16}
+                            className="shrink-0"
+                            aria-hidden="true"
+                        />
+
+                        <span>
+                {numberFormatter.format(likes)} likes
+            </span>
+                    </div>
+
                 </div>
 
-                <div className="flex items-center gap-1.5 text-sm text-muted">
-                    <Heart size={16} aria-hidden="true"/>
-                    <span>
-                        {numberFormatter.format(likes)} likes
-                    </span>
-                </div>
+                <span className="font-semibold text-foreground">
+        {isPremium ? priceFormatter.format(price) : "Free"}
+    </span>
 
-                <span className="ml-auto font-semibold text-foreground">
-                    {isPremium ? priceFormatter.format(price) : "Free"}
-                </span>
             </div>
+
         </Island>
     );
 }

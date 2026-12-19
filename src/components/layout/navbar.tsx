@@ -59,7 +59,7 @@ function NavbarContent({pathname}: { pathname: string }) {
 
     return (
         <header
-            className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6"
+            className="page-shell pt-4"
             onKeyDown={(event) => {
                 if (event.key === "Escape" && menuOpen) {
                     closeMenu();
@@ -111,8 +111,7 @@ function NavbarContent({pathname}: { pathname: string }) {
                         aria-controls="main-navigation"
                         onClick={() => setMenuOpen(!menuOpen)}
                     >
-                        {menuOpen
-                            ? <X size={20} aria-hidden="true"/> : <Menu size={20} aria-hidden="true"/>}
+                        {menuOpen ? <X size={20} aria-hidden="true"/> : <Menu size={20} aria-hidden="true"/>}
                     </Button>
                 </div>
 
@@ -143,7 +142,7 @@ function NavbarContent({pathname}: { pathname: string }) {
                                         active ? "page" : undefined
                                     }
                                     className={cn(
-                                        "inline-flex items-center gap-2",
+                                        "inline-flex min-h-11 items-center gap-2",
                                         "rounded-xl px-3 py-2.5", "text-sm font-medium transition-colors",
                                         active ? "bg-surface text-primary" : "text-muted hover:bg-surface hover:text-foreground"
                                     )}
@@ -192,7 +191,7 @@ function NavbarContent({pathname}: { pathname: string }) {
                     </Form>
 
                     {/* Mobile controls */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3 lg:hidden">
                         <ThemeSwitcher compact/>
                         <SignInLink
                             active={pathname === "/sign-in"}
@@ -214,7 +213,7 @@ function SignInLink({active, onClick,}: {
             href="/sign-in"
             onClick={onClick}
             aria-current={active ? "page" : undefined}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
         >
             <LogIn size={17} aria-hidden="true"/>
             Sign in

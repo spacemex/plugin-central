@@ -34,8 +34,12 @@ export default function RootLayout({children}: LayoutProps<"/">) {
             suppressHydrationWarning
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         >
-        <body className="flex min-h-dvh flex-col">
+        <body className="page-shell pt-4">
         <ThemeProvider>
+            <a href="#main-content" className="skip-link">
+                Skip to main content
+            </a>
+
             <Suspense fallback={
                            <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:px-6">
                               <div className="h-16 rounded-2xl bg-mantle lg:h-28"/>
@@ -44,7 +48,11 @@ export default function RootLayout({children}: LayoutProps<"/">) {
                 <Navbar/>
             </Suspense>
 
-            <div className="flex flex-1 flex-col">
+            <div
+                id="main-content"
+                tabIndex={-1}
+                className="flex min-w-0 flex-1 flex-col"
+            >
                 {children}
             </div>
 

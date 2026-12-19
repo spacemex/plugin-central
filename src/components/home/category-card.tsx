@@ -43,9 +43,8 @@ export function CategoryCard({type}: CategoryCardProps) {
         >
             <Island
                 variant="outline"
-                padding="lg"
-                className="flex h-full flex-col gap-4 transition-colors hover:border-primary"
-            >
+                padding="none"
+                className="flex h-full min-w-0 flex-col gap-4 p-5 transition-colors hover:border-primary sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-3">
 
                     <div
@@ -63,7 +62,7 @@ export function CategoryCard({type}: CategoryCardProps) {
                     </Badge>
                 </div>
 
-                <h3 className="text-2xl font-bold">
+                <h3 className="text-xl font-bold sm:text-2xl">
                     {category.title}
                 </h3>
 

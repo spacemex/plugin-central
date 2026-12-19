@@ -57,7 +57,7 @@ export function ThemeSwitcher({compact = false, className,}: ThemeSwitcherProps)
                         className={cn(
                             "inline-flex items-center justify-center gap-2",
                             "rounded-lg text-sm font-medium transition-colors", "disabled:cursor-not-allowed",
-                            compact ? "size-8" : "px-4 py-2",
+                            compact ? "size-11" : "min-h-11 px-3 py-2",
                             isActive ? "bg-primary text-primary-foreground" : "text-muted hover:bg-surface-hover hover:text-foreground")}
                     >
                         <Icon size={16} aria-hidden="true"/>

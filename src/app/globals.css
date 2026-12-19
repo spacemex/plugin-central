@@ -13,15 +13,15 @@
     --surface-hover: #bcc0cc;
     --border: #acb0be;
 
-    --muted: #6c6f85;
+    --muted: #50536b;
 
-    --primary: #8839ef;
+    --primary: #681fb9;
     --primary-foreground: #ffffff;
 
-    --success: #40a02b;
-    --danger: #d20f39;
+    --success: #226b16;
+    --danger: #b20d30;
     --warning: #df8e1d;
-    --info: #1e66f5;
+    --info: #154abc;
 
     --lavender: #7287fd;
 }
@@ -102,4 +102,51 @@ button:not(:disabled) {
 ::selection {
     background: var(--primary);
     color: var(--primary-foreground);
+}
+
+.page-shell {
+    width: 100%;
+    min-width: 0;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .page-shell {
+        padding-inline: 1.5rem;
+    }
+}
+
+.skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 100;
+
+    transform: translateY(calc(-100% - 2rem));
+
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+
+    background: var(--primary);
+    color: var(--primary-foreground);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
