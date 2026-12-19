@@ -18,7 +18,7 @@ interface DiscoverPageProps {
 export default function DiscoverPage({searchParams,}: DiscoverPageProps) {
     return (
         <Suspense fallback={
-                      <main className="page-shell py-4 sm:py-6 (Suspense fallback's main element)">
+                      <main className="page-shell py-4 sm:py-6">
                           <Island>
                               <p className="text-muted">
                                   Loading projects...
