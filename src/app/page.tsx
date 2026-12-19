@@ -1,31 +1,45 @@
-import Image from "next/image";
-
+import {Hero} from "@/components/home/hero";
+import {CategoryCard} from "@/components/home/category-card";
+import {FeaturedProjects} from "@/components/home/featured-projects";
+import {CreatorSection} from "@/components/home/creator-section";
 
 export default function Home() {
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#1e1e2e] text-[#cdd6f4]">
-            <div className="mx-4 max-w-xl rounded-2xl bg-[#313244] p-10 text-center">
+        <main className="page-shell flex flex-1 flex-col gap-6 py-4 sm:gap-8 sm:py-6">
 
-                <p className="mb-3 text-sm font-semibold text-[#cba6f7]">
-                    CURRENTLY IN DEVELOPMENT
-                </p>
+            {/* Hero section */}
+            <Hero/>
 
-                <h1 className="text-5xl font-bold">
-                    Plugin Central
-                </h1>
+            {/* Project categories */}
+            <section
+                aria-labelledby="project-categories"
+                className="space-y-5"
+            >
+                <div>
+                    <h2
+                        id="project-categories"
+                        className="text-2xl font-bold sm:text-3xl"
+                    >
+                        Find your next adventure
+                    </h2>
 
-                <p className="mt-4 text-[#a6adc8]">
-                    Discover, publish, and share Minecraft plugins
-                    and mods with the community.
-                </p>
-
-                <div className="mt-8 rounded-xl bg-[#45475a] p-4">
-          <span className="text-[#a6e3a1]">
-            ● Development server online
-          </span>
+                    <p className="mt-2 text-sm text-muted">
+                        Explore our Minecraft project categories.
+                    </p>
                 </div>
 
-            </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                    <CategoryCard type="plugin"/>
+                    <CategoryCard type="mod"/>
+                </div>
+            </section>
+
+            {/* Featured projects */}
+            <FeaturedProjects/>
+
+            {/* Creator section */}
+            <CreatorSection/>
+
         </main>
     );
 }

@@ -1,26 +1,152 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    color-scheme: light;
+
+    --background: #eff1f5;
+    --foreground: #4c4f69;
+
+    --mantle: #e6e9ef;
+    --crust: #dce0e8;
+
+    --surface: #ccd0da;
+    --surface-hover: #bcc0cc;
+    --border: #acb0be;
+
+    --muted: #50536b;
+
+    --primary: #681fb9;
+    --primary-foreground: #ffffff;
+
+    --success: #226b16;
+    --danger: #b20d30;
+    --warning: #df8e1d;
+    --info: #154abc;
+
+    --lavender: #7287fd;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --background: #1e1e2e;
+    --foreground: #cdd6f4;
+
+    --mantle: #181825;
+    --crust: #11111b;
+
+    --surface: #313244;
+    --surface-hover: #45475a;
+    --border: #585b70;
+
+    --muted: #a6adc8;
+
+    --primary: #cba6f7;
+    --primary-foreground: #1e1e2e;
+
+    --success: #a6e3a1;
+    --danger: #f38ba8;
+    --warning: #f9e2af;
+    --info: #89b4fa;
+
+    --lavender: #b4befe;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    --color-mantle: var(--mantle);
+    --color-crust: var(--crust);
+
+    --color-surface: var(--surface);
+    --color-surface-hover: var(--surface-hover);
+    --color-border: var(--border);
+
+    --color-muted: var(--muted);
+
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+
+    --color-success: var(--success);
+    --color-danger: var(--danger);
+    --color-warning: var(--warning);
+    --color-info: var(--info);
+
+    --color-lavender: var(--lavender);
+
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+    min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), Arial, sans-serif;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+
+::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.page-shell {
+    width: 100%;
+    min-width: 0;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+@media (min-width: 40rem) {
+    .page-shell {
+        padding-inline: 1.5rem;
+    }
+}
+
+.skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 100;
+
+    transform: translateY(calc(-100% - 2rem));
+
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+
+    background: var(--primary);
+    color: var(--primary-foreground);
+
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
