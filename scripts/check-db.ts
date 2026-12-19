@@ -19,10 +19,28 @@ async function main() {
         console.log("[OK] Database:", result[0]?.database);
         console.log("[OK] Username:", result[0]?.username);
 
-        const versionCount = await prisma.minecraftVersion.count();
+        const [
+            users,
+            accounts,
+            sessions,
+            verifications,
+            personalAccessTokens,
+            minecraftVersions,
+        ] = await Promise.all([
+            prisma.user.count(),
+            prisma.account.count(),
+            prisma.session.count(),
+            prisma.verification.count(),
+            prisma.personalAccessToken.count(),
+            prisma.minecraftVersion.count(),
+        ]);
 
-        console.log("[OK] MinecraftVersion model is accessible.");
-        console.log("[OK] Minecraft versions:", versionCount);
+        console.log("[OK] Users:", users);
+        console.log("[OK] Accounts:", accounts);
+        console.log("[OK] Sessions:", sessions);
+        console.log("[OK] Verifications:", verifications);
+        console.log("[OK] Personal access tokens:", personalAccessTokens);
+        console.log("[OK] Minecraft versions:", minecraftVersions);
         console.log("\nPlugin Central database checks passed.");
 
     } finally {

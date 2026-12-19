@@ -14,3 +14,121 @@ model MinecraftVersion {
 
   @@map("minecraft_versions")
 }
+
+enum StaffRole {
+  USER
+  MOD
+  ADMIN
+  SUPER_ADMIN
+}
+
+model User {
+  id String @id @default(cuid())
+
+  name            String
+  username        String? @unique
+  displayUsername String?
+  email           String  @unique
+  emailVerified   Boolean @default(false)
+  image           String?
+
+  role  StaffRole @default(USER)
+  isVip Boolean   @default(false)
+
+  banned     Boolean   @default(false)
+  banReason  String?
+  banExpires DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions             Session[]
+  accounts             Account[]
+  personalAccessTokens PersonalAccessToken[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model Session {
+  id     String @id @default(cuid())
+  userId String
+
+  token     String   @unique
+  expiresAt DateTime
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id     String @id @default(cuid())
+  userId String
+
+  accountId  String
+  providerId String
+
+  accessToken  String?
+  refreshToken String?
+  idToken      String?
+
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+
+  scope    String?
+  password String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String @id @default(cuid())
+  identifier String
+  value      String
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+model PersonalAccessToken {
+  id     String @id @default(cuid())
+  userId String
+
+  name      String
+  prefix    String
+  tokenHash String   @unique
+  scopes    String[] @default([])
+
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("personal_access_tokens")
+}

@@ -99,6 +99,38 @@ Open the graphical database explorer:
 
     npm run db:studio
 
+### User Architecture
+
+Plugin Central uses a Better Auth-compatible database schema
+with separate users, accounts, sessions, and verification
+records.
+
+Staff roles:
+
+- USER
+- MOD
+- ADMIN
+- SUPER_ADMIN
+
+VIP is an independent user entitlement rather than a
+staff role.
+
+Authorization rules are centralized in:
+
+    src/lib/auth/permissions.ts
+
+Personal access tokens will use hashed credentials,
+scoped permissions, expiration, and revocation.
+
+Authentication and authorization enforcement are planned
+for Phase 4.
+
+### Unit Testing
+
+Run the application logic and permissions tests:
+
+    npm run test:unit
+
 ### Modifying the Database Schema
 
 Edit `prisma/schema.prisma`, then run:
