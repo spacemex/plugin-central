@@ -1,8 +1,12 @@
 import type {Metadata} from "next";
-import {Suspense} from "react";
 
-import {ProjectCatalog} from "@/components/projects/project-catalog";
-import {Island} from "@/components/ui/island";
+import {
+    ProjectCatalog,
+} from "@/components/projects/project-catalog";
+
+import type {
+    CatalogSearchParams,
+} from "@/lib/projects/filters";
 
 export const metadata: Metadata = {
     title: "Discover",
@@ -10,36 +14,18 @@ export const metadata: Metadata = {
 };
 
 interface DiscoverPageProps {
-    searchParams: Promise<{
-        q?: string | string[];
-    }>;
+    searchParams: Promise<CatalogSearchParams>;
 }
 
-export default function DiscoverPage({searchParams,}: DiscoverPageProps) {
-    return (
-        <Suspense fallback={
-                      <main className="page-shell py-4 sm:py-6">
-                          <Island>
-                              <p className="text-muted">
-                                  Loading projects...
-                              </p>
-                          </Island>
-                      </main>
-                  }>
-            <DiscoverContent searchParams={searchParams}/>
-        </Suspense>
-    );
-}
-
-async function DiscoverContent({searchParams,}: DiscoverPageProps) {
-    const params = await searchParams;
-    const query = Array.isArray(params.q) ? params.q[0] ?? "" : params.q ?? "";
-
+export default function DiscoverPage({
+                                         searchParams,
+                                     }: DiscoverPageProps) {
     return (
         <ProjectCatalog
             title="Discover"
             description="Explore Minecraft plugins and mods created by the community."
-            query={query.slice(0, 100)}
+            path="/discover"
+            searchParams={searchParams}
         />
     );
 }

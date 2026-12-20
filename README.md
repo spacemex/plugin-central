@@ -272,6 +272,44 @@ environment variables.
 
 Never reset a database unless you intend to erase its data.
 
+### Database-Powered Discovery
+
+The homepage, Discover, Plugins, and Mods pages query
+PostgreSQL through Prisma.
+
+Public queries are restricted to published projects.
+
+Discovery supports:
+
+- Case-insensitive keyword searching
+- Project name, creator, summary, slug, and tag matching
+- Plugin and mod filtering
+- Sorting by downloads, publication date, likes, and name
+- Pagination with 12 projects per page
+- Actual database statistics
+
+Start the development infrastructure before running
+the application:
+
+    npm run db:up
+    npm run db:deploy
+    npm run db:generate
+    npm run dev
+
+Optional development data can be inserted with:
+
+    npm run db:seed
+
+The database must be seeded with the expected fixtures
+before running browser tests.
+
+Hardcoded demonstration projects are retained only
+for the development UI showcase.
+
+Authentication, publishing, actual file hosting,
+payment processing, and production security enforcement
+remain under development.
+
 ### Development
 
     npm run dev
@@ -315,7 +353,7 @@ View the generated test report:
 
 - [x] Phase 1 - Project initialization
 - [x] Phase 2 - Website foundation
-- [ ] Phase 3 - Database architecture
+- [X] Phase 3 - Database architecture
 - [ ] Phase 4 - Authentication and permissions
 - [ ] Phase 5 - Project management
 - [ ] Phase 6 - File hosting
@@ -326,7 +364,10 @@ View the generated test report:
 
 ## Development Status
 
-The website currently uses demonstration project data.
+The website uses PostgreSQL for public project discovery.
+Optional development seed records are available for
+testing.
+
 Authentication, file hosting, payments, and publishing
 are not yet implemented.
 

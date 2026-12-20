@@ -1,6 +1,10 @@
 import {Hero} from "@/components/home/hero";
+import {Suspense} from "react";
 import {CategoryCard} from "@/components/home/category-card";
-import {FeaturedProjects} from "@/components/home/featured-projects";
+import {
+    FeaturedProjects,
+    FeaturedProjectsLoading,
+} from "@/components/home/featured-projects";
 import {CreatorSection} from "@/components/home/creator-section";
 
 export default function Home() {
@@ -35,8 +39,9 @@ export default function Home() {
             </section>
 
             {/* Featured projects */}
-            <FeaturedProjects/>
-
+            <Suspense fallback={<FeaturedProjectsLoading/>}>
+                <FeaturedProjects/>
+            </Suspense>
             {/* Creator section */}
             <CreatorSection/>
 
