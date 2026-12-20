@@ -76,6 +76,16 @@ jobs:
       - name: Run database integration tests
         run: npm run test:integration
 
+      - name: Seed development test data
+        env:
+          SEED_DEMO_DATA: "true"
+        run: |
+          npm run db:seed
+          npm run db:seed
+
+      - name: Verify seeded database
+        run: npm run db:check
+
       - name: Run ESLint
         run: npm run lint
 

@@ -99,6 +99,45 @@ Open the graphical database explorer:
 
     npm run db:studio
 
+### Development Database Seeding
+
+Plugin Central includes optional development data for
+testing project discovery and community relationships.
+
+Enable seeding in your private `.env` file:
+
+    SEED_DEMO_DATA=true
+
+Start PostgreSQL and prepare the database:
+
+    npm run db:up
+    npm run db:deploy
+    npm run db:generate
+
+Insert development data:
+
+    npm run db:seed
+
+The seed can be executed multiple times without creating
+duplicate demonstration records or resetting the
+configured platform commission.
+
+Development seed data includes:
+
+- Example creator and player identities
+- Four public demonstration projects
+- One private draft project
+- Draft release metadata
+- Minecraft and Java compatibility records
+- Tags, likes, favorites, and comments
+
+Seed users do not have login credentials.
+
+No real files, financial transactions, licenses,
+download events, or payout requests are generated.
+
+Never enable demonstration seeding in production.
+
 ### User Architecture
 
 Plugin Central uses a Better Auth-compatible database schema
