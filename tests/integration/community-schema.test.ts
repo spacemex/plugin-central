@@ -261,6 +261,44 @@ test("PostgreSQL enforces community constraints", async () => {
             "23505"
         );
 
+
+        // Guest downloads can receive point awards.
+        const guestDownloadId = randomUUID();
+
+        await client.query(
+            `INSERT INTO "download_events"
+             ("id",
+              "fileId",
+              "downloaderId",
+              "creatorId",
+              "adsEnabledAtDownload")
+             VALUES ($1, $2, NULL, $3, TRUE)`,
+            [guestDownloadId, fileId, ownerId]
+        );
+
+        await client.query(
+            awardQuery,
+            [guestDownloadId, 1]
+        );
+
+        const guestAward = await client.query(
+            `SELECT "points"
+             FROM "download_point_awards"
+             WHERE "downloadId" = $1`,
+            [guestDownloadId]
+        );
+
+        assert.equal(guestAward.rows[0].points, 1);
+
+        await expectViolation(
+            () => client.query(
+                awardQuery,
+                [guestDownloadId, 1]
+            ),
+            "23505"
+        );
+
+
         console.log(
             "[OK] All community constraint assertions passed."
         );

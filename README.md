@@ -148,7 +148,6 @@ Prisma migrations.
 
 Actual uploaded files will be stored in object storage.
 
-
 ### Community Architecture
 
 Plugin Central supports reusable user-generated project tags,
@@ -174,6 +173,31 @@ Community and project database constraints are verified
 through:
 
     npm run test:integration
+
+### Marketplace Architecture
+
+Plugin Central supports premium plugin purchases,
+lifetime project licenses, and creator payout records.
+
+The platform commission is configurable through
+PlatformSettings, with an initial rate of 15%.
+
+Commission rates are stored in integer basis points.
+Each purchase preserves its original commission rate
+and monetary allocation.
+
+Mods must always remain free.
+
+Guest and registered user downloads are eligible for
+creator download points when advertising is enabled
+and all eligibility checks pass.
+
+Payout destinations are private. Public project pages
+may expose payout dates and non-sensitive status data.
+
+Payment processing, license activation, financial
+reconciliation, payout execution, and administrative
+settings management will be implemented in later phases.
 
 ### Database Integration Testing
 

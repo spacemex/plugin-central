@@ -17,6 +17,7 @@ export const Permission = {
     USER_MODERATE: "user:moderate",
     USER_MANAGE_ROLES: "user:manage:roles",
     USER_MANAGE_VIP: "user:manage:vip",
+    MARKETPLACE_MANAGE_COMMISSION: "marketplace:manage:commission",
 } as const;
 
 export type Permission = (typeof Permission)[keyof typeof Permission];
@@ -58,6 +59,7 @@ const superAdminPermissions: readonly Permission[] = [
     Permission.USER_MANAGE_ROLES,
     Permission.USER_MANAGE_VIP,
     Permission.PLUGIN_INSPECT_PAID,
+    Permission.MARKETPLACE_MANAGE_COMMISSION,
 ];
 
 const rolePermissions: Record<StaffRole, readonly Permission[]> = {

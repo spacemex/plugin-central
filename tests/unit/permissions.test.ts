@@ -143,3 +143,22 @@ test("banned accounts have no permissions", () => {
     assert.equal(getPermissions(actor).size, 0);
     assert.equal(canModerateUser(actor, "USER"), false);
 });
+
+test("only SuperAdmins can change the commission", () => {
+    const roles: StaffRole[] = [
+        "USER",
+        "MOD",
+        "ADMIN",
+        "SUPER_ADMIN",
+    ];
+
+    for (const role of roles) {
+        assert.equal(
+            hasPermission(
+                createActor(role),
+                Permission.MARKETPLACE_MANAGE_COMMISSION
+            ),
+            role === "SUPER_ADMIN"
+        );
+    }
+});

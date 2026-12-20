@@ -89,6 +89,36 @@ async function main() {
         console.log("[OK] Download events:", downloadEvents);
         console.log("[OK] Download point awards:", downloadPointAwards);
 
+
+        const settings =
+            await prisma.platformSettings.findUniqueOrThrow({
+                where: {
+                    id: "marketplace",
+                },
+            });
+
+        const [
+            purchases,
+            pluginLicenses,
+            payoutDestinations,
+            payoutRequests,
+        ] = await Promise.all([
+            prisma.purchase.count(),
+            prisma.pluginLicense.count(),
+            prisma.payoutDestination.count(),
+            prisma.payoutRequest.count(),
+        ]);
+
+        console.log(
+            "[OK] Platform commission:",
+            `${settings.commissionBps / 100}%`
+        );
+
+        console.log("[OK] Purchases:", purchases);
+        console.log("[OK] Plugin licenses:", pluginLicenses);
+        console.log("[OK] Payout destinations:", payoutDestinations);
+        console.log("[OK] Payout requests:", payoutRequests);
+
         console.log("[OK] Users:", users);
         console.log("[OK] Accounts:", accounts);
         console.log("[OK] Sessions:", sessions);

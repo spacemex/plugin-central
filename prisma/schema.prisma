@@ -133,6 +133,36 @@ enum CommentStatus {
   DELETED
 }
 
+enum PurchaseStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+  REFUNDED
+  DISPUTED
+}
+
+enum LicenseStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum PayoutProvider {
+  STRIPE_CONNECT
+  PAYPAL
+  CASH_APP
+}
+
+enum PayoutStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  PAID
+  REJECTED
+  FAILED
+  CANCELED
+}
+
 model User {
   id String @id @default(cuid())
 
@@ -165,6 +195,11 @@ model User {
 
   downloads         DownloadEvent[] @relation("DownloadUser")
   creditedDownloads DownloadEvent[] @relation("DownloadCreator")
+
+  purchases             Purchase[]          @relation("PurchaseBuyer")
+  sales                 Purchase[]          @relation("PurchaseSeller")
+  payoutDestinations    PayoutDestination[]
+  platformSettingsEdits PlatformSettings[]
 
   @@index([role])
   @@map("users")
@@ -284,6 +319,9 @@ model Project {
   comments  Comment[]
   likes     ProjectLike[]
   favorites ProjectFavorite[]
+
+  purchases          Purchase[]
+  payoutDestinations PayoutDestination[]
 
   @@index([ownerId])
   @@index([status, type])
@@ -464,4 +502,112 @@ model DownloadPointAward {
   download DownloadEvent @relation(fields: [downloadId], references: [id], onDelete: Restrict)
 
   @@map("download_point_awards")
+}
+
+model PlatformSettings {
+  id            String @id @default("marketplace")
+  commissionBps Int    @default(1500)
+
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("platform_settings")
+}
+
+model Purchase {
+  id        String @id @default(cuid())
+  buyerId   String
+  sellerId  String
+  projectId String
+
+  grossCents       Int
+  commissionBps    Int
+  platformFeeCents Int
+  creatorCents     Int
+
+  status PurchaseStatus @default(PENDING)
+
+  stripeCheckoutSessionId String? @unique
+  stripePaymentIntentId   String? @unique
+
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  buyer   User    @relation("PurchaseBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller  User    @relation("PurchaseSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  license PluginLicense?
+
+  @@unique([id, buyerId, projectId])
+  @@index([buyerId, status])
+  @@index([sellerId, status])
+  @@index([projectId, status])
+  @@map("purchases")
+}
+
+model PluginLicense {
+  buyerId    String
+  projectId  String
+  purchaseId String
+
+  status LicenseStatus @default(ACTIVE)
+
+  grantedAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  purchase Purchase @relation(fields: [purchaseId, buyerId, projectId], references: [id, buyerId, projectId], onDelete: Restrict)
+
+  @@id([buyerId, projectId])
+  @@unique([purchaseId, buyerId, projectId])
+  @@index([projectId])
+  @@map("plugin_licenses")
+}
+
+model PayoutDestination {
+  id        String @id @default(cuid())
+  projectId String
+  creatorId String
+
+  provider PayoutProvider
+
+  destinationReference String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  creator User    @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+
+  payouts PayoutRequest[]
+
+  @@index([projectId, isActive])
+  @@index([creatorId])
+  @@map("payout_destinations")
+}
+
+model PayoutRequest {
+  id            String @id @default(cuid())
+  destinationId String
+
+  amountCents Int
+  status      PayoutStatus @default(REQUESTED)
+
+  providerTransferId String? @unique
+
+  requestedAt DateTime  @default(now())
+  approvedAt  DateTime?
+  paidAt      DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  destination PayoutDestination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+
+  @@index([destinationId, status])
+  @@index([status, requestedAt])
+  @@map("payout_requests")
 }
