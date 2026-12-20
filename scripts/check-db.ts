@@ -35,6 +35,33 @@ async function main() {
             prisma.minecraftVersion.count(),
         ]);
 
+
+        const [
+            projects,
+            projectVersions,
+            versionFiles,
+            projectLinks,
+            javaVersions,
+            minecraftCompatibility,
+            javaCompatibility,
+        ] = await Promise.all([
+            prisma.project.count(),
+            prisma.projectVersion.count(),
+            prisma.versionFile.count(),
+            prisma.projectLink.count(),
+            prisma.javaVersion.count(),
+            prisma.versionMinecraftCompatibility.count(),
+            prisma.versionJavaCompatibility.count(),
+        ]);
+
+        console.log("[OK] Projects:", projects);
+        console.log("[OK] Project versions:", projectVersions);
+        console.log("[OK] Version files:", versionFiles);
+        console.log("[OK] Project links:", projectLinks);
+        console.log("[OK] Java versions:", javaVersions);
+        console.log("[OK] Minecraft compatibility:", minecraftCompatibility);
+        console.log("[OK] Java compatibility:", javaCompatibility);
+
         console.log("[OK] Users:", users);
         console.log("[OK] Accounts:", accounts);
         console.log("[OK] Sessions:", sessions);

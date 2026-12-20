@@ -125,6 +125,40 @@ scoped permissions, expiration, and revocation.
 Authentication and authorization enforcement are planned
 for Phase 4.
 
+### Project Architecture
+
+Projects support plugins and mods, multiple releases,
+file metadata, Minecraft compatibility, optional Java
+compatibility, and external project links.
+
+Prices are stored as integer USD cents.
+
+PostgreSQL constraints enforce:
+
+- Mods must always be free.
+- Prices cannot be negative.
+- Project slugs must use a valid lowercase format.
+- Project summaries cannot exceed 256 characters.
+- Download counters cannot be negative.
+- Uploaded files must have valid sizes and SHA-256 hashes.
+- Ready files must have scan and storage metadata.
+
+Custom SQL constraints are maintained through committed
+Prisma migrations.
+
+Actual uploaded files will be stored in object storage.
+
+### Database Integration Testing
+
+Start PostgreSQL and apply all migrations before running:
+
+    npm run test:integration
+
+Integration tests use temporary records within a
+transaction and roll back their changes afterward.
+
+Never run integration tests against production.
+
 ### Unit Testing
 
 Run the application logic and permissions tests:

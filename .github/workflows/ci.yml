@@ -73,6 +73,9 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+      - name: Run database integration tests
+        run: npm run test:integration
+
       - name: Run ESLint
         run: npm run lint
 
