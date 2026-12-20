@@ -27,7 +27,7 @@
     "db:studio": "prisma studio",
     "db:check": "tsx scripts/check-db.ts",
     "test:unit": "node --import tsx --test tests/unit/permissions.test.ts",
-    "test:integration": "node --import tsx --test tests/integration/project-schema.test.ts"
+    "test:integration": "node --import tsx --test tests/integration/project-schema.test.ts tests/integration/community-schema.test.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

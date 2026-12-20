@@ -62,6 +62,33 @@ async function main() {
         console.log("[OK] Minecraft compatibility:", minecraftCompatibility);
         console.log("[OK] Java compatibility:", javaCompatibility);
 
+
+        const [
+            tags,
+            projectTags,
+            comments,
+            projectLikes,
+            projectFavorites,
+            downloadEvents,
+            downloadPointAwards,
+        ] = await Promise.all([
+            prisma.tag.count(),
+            prisma.projectTag.count(),
+            prisma.comment.count(),
+            prisma.projectLike.count(),
+            prisma.projectFavorite.count(),
+            prisma.downloadEvent.count(),
+            prisma.downloadPointAward.count(),
+        ]);
+
+        console.log("[OK] Tags:", tags);
+        console.log("[OK] Project tags:", projectTags);
+        console.log("[OK] Comments:", comments);
+        console.log("[OK] Project likes:", projectLikes);
+        console.log("[OK] Project favorites:", projectFavorites);
+        console.log("[OK] Download events:", downloadEvents);
+        console.log("[OK] Download point awards:", downloadPointAwards);
+
         console.log("[OK] Users:", users);
         console.log("[OK] Accounts:", accounts);
         console.log("[OK] Sessions:", sessions);

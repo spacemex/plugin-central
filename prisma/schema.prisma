@@ -1,3 +1,11 @@
+/**
+ * DO NOT SAVE THIS FILE MANUALLY / AUTO FORMAT IN JETBRAIN IDE'S
+ * Prisma Language Server
+ * IT IS ON SOME BS ABOUT ADDING RANDOM STUFF TO EXISTING TABLES
+ * ON ITS OWN
+ * TLDR; Triple Check The Models After Each Edit
+ */
+
 generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
@@ -119,6 +127,12 @@ enum ProjectLinkType {
   OTHER
 }
 
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+  DELETED
+}
+
 model User {
   id String @id @default(cuid())
 
@@ -143,6 +157,14 @@ model User {
   accounts             Account[]
   personalAccessTokens PersonalAccessToken[]
   projects             Project[]
+
+  createdTags      Tag[]
+  comments         Comment[]
+  projectLikes     ProjectLike[]
+  projectFavorites ProjectFavorite[]
+
+  downloads         DownloadEvent[] @relation("DownloadUser")
+  creditedDownloads DownloadEvent[] @relation("DownloadCreator")
 
   @@index([role])
   @@map("users")
@@ -256,8 +278,12 @@ model Project {
 
   owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
 
-  versions ProjectVersion[]
-  links    ProjectLink[]
+  versions  ProjectVersion[]
+  links     ProjectLink[]
+  tags      ProjectTag[]
+  comments  Comment[]
+  likes     ProjectLike[]
+  favorites ProjectFavorite[]
 
   @@index([ownerId])
   @@index([status, type])
@@ -310,6 +336,8 @@ model VersionFile {
   scanMessage String?
   scannedAt   DateTime?
 
+  downloads DownloadEvent[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -319,4 +347,121 @@ model VersionFile {
   @@index([status])
   @@index([sha256])
   @@map("version_files")
+}
+
+model Tag {
+  id          String  @id @default(cuid())
+  createdById String?
+
+  name String @db.VarChar(40)
+  slug String @unique @db.VarChar(64)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  projects ProjectTag[]
+
+  @@index([createdById])
+  @@map("tags")
+}
+
+model ProjectTag {
+  projectId String
+  tagId     String
+
+  slot      Int      @db.SmallInt
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+  @@unique([projectId, slot])
+  @@index([tagId])
+  @@map("project_tags")
+}
+
+model Comment {
+  id        String @id @default(cuid())
+  projectId String
+  authorId  String
+
+  content String        @db.VarChar(2000)
+  status  CommentStatus @default(VISIBLE)
+
+  editedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, status, createdAt])
+  @@index([authorId])
+  @@map("comments")
+}
+
+model ProjectLike {
+  projectId String
+  userId    String
+
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId, createdAt])
+  @@map("project_likes")
+}
+
+model ProjectFavorite {
+  projectId String
+  userId    String
+
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId, createdAt])
+  @@map("project_favorites")
+}
+
+model DownloadEvent {
+  id     String @id @default(cuid())
+  fileId String
+
+  downloaderId String?
+  creatorId    String
+
+  adsEnabledAtDownload Boolean
+
+  completedAt DateTime @default(now())
+
+  file VersionFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  downloader User? @relation("DownloadUser", fields: [downloaderId], references: [id], onDelete: SetNull)
+  creator    User  @relation("DownloadCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+
+  pointAward DownloadPointAward?
+
+  @@index([fileId, completedAt])
+  @@index([downloaderId, completedAt])
+  @@index([creatorId, completedAt])
+  @@map("download_events")
+}
+
+model DownloadPointAward {
+  downloadId String @id
+  points     Int
+
+  createdAt DateTime @default(now())
+
+  download DownloadEvent @relation(fields: [downloadId], references: [id], onDelete: Restrict)
+
+  @@map("download_point_awards")
 }

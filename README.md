@@ -148,6 +148,33 @@ Prisma migrations.
 
 Actual uploaded files will be stored in object storage.
 
+
+### Community Architecture
+
+Plugin Central supports reusable user-generated project tags,
+comments, likes, favorites, and download tracking.
+
+Database constraints enforce:
+
+- A maximum of 25 unique tags per project.
+- One like per user per project.
+- One favorite per user per project.
+- Non-empty comments with a maximum of 2,000 characters.
+- Positive download point awards.
+- One point award per recorded download.
+
+Download events preserve the creator and advertising
+configuration at the time of download.
+
+Download point eligibility, advertising verification,
+anti-abuse protection, and reward processing will be
+implemented in later development phases.
+
+Community and project database constraints are verified
+through:
+
+    npm run test:integration
+
 ### Database Integration Testing
 
 Start PostgreSQL and apply all migrations before running:
