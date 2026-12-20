@@ -21,6 +21,13 @@ for (const width of widths) {
             page.getByRole("heading", {level: 1})
         ).toBeVisible();
 
+        await expect(
+            page.getByRole("heading", {
+                name: "Central Essentials",
+                exact: true,
+            })
+        ).toBeVisible();
+
         await page.evaluate(() => document.fonts.ready);
 
         await expect.poll(async () => {

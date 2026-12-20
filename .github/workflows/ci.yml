@@ -24,6 +24,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    services:
+      postgres:
+        image: postgres:17-bookworm
+
+        env:
+          POSTGRES_DB: plugin_central_test
+          POSTGRES_USER: plugin_central_test
+          POSTGRES_PASSWORD: ci_test_password
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U plugin_central_test -d plugin_central_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: "postgresql://plugin_central_test:ci_test_password@127.0.0.1:5432/plugin_central_test?schema=public"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -36,6 +57,34 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate Prisma schema
+        run: npm run db:validate
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Apply database migrations
+        run: npm run db:deploy
+
+      - name: Verify database connectivity
+        run: npm run db:check
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run database integration tests
+        run: npm run test:integration
+
+      - name: Seed development test data
+        env:
+          SEED_DEMO_DATA: "true"
+        run: |
+          npm run db:seed
+          npm run db:seed
+
+      - name: Verify seeded database
+        run: npm run db:check
 
       - name: Run ESLint
         run: npm run lint

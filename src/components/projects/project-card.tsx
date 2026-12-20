@@ -9,7 +9,7 @@ export interface ProjectCardProps {
     name: string;
     author: string;
     summary: string;
-    downloads: number;
+    downloads: number | bigint;
     likes: number;
     tags?: string[];
     type: "plugin" | "mod";
@@ -97,8 +97,9 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
                         />
 
                         <span>
-                {numberFormatter.format(downloads)} downloads
-            </span>
+                            {numberFormatter.format(downloads)}{" "}
+                            {Number(downloads) === 1 ? "download" : "downloads"}
+                        </span>
                     </div>
 
                     <div className="flex items-center gap-1.5 text-sm text-muted">
@@ -109,8 +110,9 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
                         />
 
                         <span>
-                {numberFormatter.format(likes)} likes
-            </span>
+                            {numberFormatter.format(likes)}{" "}
+                            {likes === 1 ? "like" : "likes"}
+                        </span>
                     </div>
 
                 </div>

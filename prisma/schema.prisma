@@ -1,0 +1,613 @@
+/**
+ * DO NOT SAVE THIS FILE MANUALLY / AUTO FORMAT IN JETBRAIN IDE'S
+ * Prisma Language Server
+ * IT IS ON SOME BS ABOUT ADDING RANDOM STUFF TO EXISTING TABLES
+ * ON ITS OWN
+ * TLDR; Triple Check The Models After Each Edit
+ */
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model MinecraftVersion {
+  id      String @id @default(cuid())
+  version String @unique
+
+  compatibleVersions VersionMinecraftCompatibility[]
+
+  @@map("minecraft_versions")
+}
+
+model JavaVersion {
+  id      String @id @default(cuid())
+  version Int    @unique
+
+  compatibleVersions VersionJavaCompatibility[]
+
+  @@map("java_versions")
+}
+
+model VersionMinecraftCompatibility {
+  versionId          String
+  minecraftVersionId String
+
+  version          ProjectVersion   @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  minecraftVersion MinecraftVersion @relation(fields: [minecraftVersionId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, minecraftVersionId])
+  @@index([minecraftVersionId])
+  @@map("version_minecraft_compatibility")
+}
+
+model VersionJavaCompatibility {
+  versionId     String
+  javaVersionId String
+
+  version     ProjectVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  javaVersion JavaVersion    @relation(fields: [javaVersionId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, javaVersionId])
+  @@index([javaVersionId])
+  @@map("version_java_compatibility")
+}
+
+model ProjectLink {
+  id        String @id @default(cuid())
+  projectId String
+
+  type  ProjectLinkType
+  label String          @db.VarChar(80)
+  url   String          @db.VarChar(2048)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, type])
+  @@map("project_links")
+}
+
+enum StaffRole {
+  USER
+  MOD
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ProjectType {
+  PLUGIN
+  MOD
+}
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  SUSPENDED
+}
+
+enum VersionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ReleaseChannel {
+  RELEASE
+  BETA
+  ALPHA
+}
+
+enum FileFormat {
+  JAR
+  ZIP
+  GZIP
+}
+
+enum FileStatus {
+  QUARANTINED
+  SCANNING
+  CLEAN
+  READY
+  REJECTED
+  FAILED
+}
+
+enum ProjectLinkType {
+  DONATION
+  SOURCE
+  OTHER
+}
+
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+  DELETED
+}
+
+enum PurchaseStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+  REFUNDED
+  DISPUTED
+}
+
+enum LicenseStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum PayoutProvider {
+  STRIPE_CONNECT
+  PAYPAL
+  CASH_APP
+}
+
+enum PayoutStatus {
+  REQUESTED
+  APPROVED
+  PROCESSING
+  PAID
+  REJECTED
+  FAILED
+  CANCELED
+}
+
+model User {
+  id String @id @default(cuid())
+
+  name            String
+  username        String? @unique
+  displayUsername String?
+  email           String  @unique
+  emailVerified   Boolean @default(false)
+  image           String?
+
+  role  StaffRole @default(USER)
+  isVip Boolean   @default(false)
+
+  banned     Boolean   @default(false)
+  banReason  String?
+  banExpires DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions             Session[]
+  accounts             Account[]
+  personalAccessTokens PersonalAccessToken[]
+  projects             Project[]
+
+  createdTags      Tag[]
+  comments         Comment[]
+  projectLikes     ProjectLike[]
+  projectFavorites ProjectFavorite[]
+
+  downloads         DownloadEvent[] @relation("DownloadUser")
+  creditedDownloads DownloadEvent[] @relation("DownloadCreator")
+
+  purchases             Purchase[]          @relation("PurchaseBuyer")
+  sales                 Purchase[]          @relation("PurchaseSeller")
+  payoutDestinations    PayoutDestination[]
+  platformSettingsEdits PlatformSettings[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model Session {
+  id     String @id @default(cuid())
+  userId String
+
+  token     String   @unique
+  expiresAt DateTime
+
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Account {
+  id     String @id @default(cuid())
+  userId String
+
+  accountId  String
+  providerId String
+
+  accessToken  String?
+  refreshToken String?
+  idToken      String?
+
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+
+  scope    String?
+  password String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String @id @default(cuid())
+  identifier String
+  value      String
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+model PersonalAccessToken {
+  id     String @id @default(cuid())
+  userId String
+
+  name      String
+  prefix    String
+  tokenHash String   @unique
+  scopes    String[] @default([])
+
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("personal_access_tokens")
+}
+
+model Project {
+  id      String @id @default(cuid())
+  ownerId String
+
+  name        String  @db.VarChar(100)
+  slug        String  @unique @db.VarChar(80)
+  summary     String  @db.VarChar(256)
+  description String  @default("")
+  iconKey     String? @unique
+
+  type   ProjectType
+  status ProjectStatus @default(DRAFT)
+
+  priceCents Int @default(0)
+
+  adsEnabled Boolean @default(false)
+
+  downloadCount BigInt @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  versions  ProjectVersion[]
+  links     ProjectLink[]
+  tags      ProjectTag[]
+  comments  Comment[]
+  likes     ProjectLike[]
+  favorites ProjectFavorite[]
+
+  purchases          Purchase[]
+  payoutDestinations PayoutDestination[]
+
+  @@index([ownerId])
+  @@index([status, type])
+  @@index([status, downloadCount])
+  @@index([status, publishedAt])
+  @@map("projects")
+}
+
+model ProjectVersion {
+  id        String @id @default(cuid())
+  projectId String
+
+  versionNumber String  @db.VarChar(64)
+  title         String? @db.VarChar(100)
+  changelog     String  @default("")
+
+  channel ReleaseChannel @default(RELEASE)
+  status  VersionStatus  @default(DRAFT)
+
+  downloadCount BigInt @default(0)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  files                  VersionFile[]
+  minecraftCompatibility VersionMinecraftCompatibility[]
+  javaCompatibility      VersionJavaCompatibility[]
+
+  @@unique([projectId, versionNumber])
+  @@index([projectId, status, publishedAt])
+  @@map("project_versions")
+}
+
+model VersionFile {
+  id        String @id @default(cuid())
+  versionId String
+
+  fileName  String     @db.VarChar(255)
+  format    FileFormat
+  sizeBytes BigInt
+  sha256    String     @db.VarChar(64)
+
+  quarantineKey String? @unique
+  storageKey    String? @unique
+
+  status      FileStatus @default(QUARANTINED)
+  scanMessage String?
+  scannedAt   DateTime?
+
+  downloads DownloadEvent[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  version ProjectVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  @@index([versionId])
+  @@index([status])
+  @@index([sha256])
+  @@map("version_files")
+}
+
+model Tag {
+  id          String  @id @default(cuid())
+  createdById String?
+
+  name String @db.VarChar(40)
+  slug String @unique @db.VarChar(64)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  projects ProjectTag[]
+
+  @@index([createdById])
+  @@map("tags")
+}
+
+model ProjectTag {
+  projectId String
+  tagId     String
+
+  slot      Int      @db.SmallInt
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+  @@unique([projectId, slot])
+  @@index([tagId])
+  @@map("project_tags")
+}
+
+model Comment {
+  id        String @id @default(cuid())
+  projectId String
+  authorId  String
+
+  content String        @db.VarChar(2000)
+  status  CommentStatus @default(VISIBLE)
+
+  editedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, status, createdAt])
+  @@index([authorId])
+  @@map("comments")
+}
+
+model ProjectLike {
+  projectId String
+  userId    String
+
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId, createdAt])
+  @@map("project_likes")
+}
+
+model ProjectFavorite {
+  projectId String
+  userId    String
+
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId, createdAt])
+  @@map("project_favorites")
+}
+
+model DownloadEvent {
+  id     String @id @default(cuid())
+  fileId String
+
+  downloaderId String?
+  creatorId    String
+
+  adsEnabledAtDownload Boolean
+
+  completedAt DateTime @default(now())
+
+  file VersionFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  downloader User? @relation("DownloadUser", fields: [downloaderId], references: [id], onDelete: SetNull)
+  creator    User  @relation("DownloadCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+
+  pointAward DownloadPointAward?
+
+  @@index([fileId, completedAt])
+  @@index([downloaderId, completedAt])
+  @@index([creatorId, completedAt])
+  @@map("download_events")
+}
+
+model DownloadPointAward {
+  downloadId String @id
+  points     Int
+
+  createdAt DateTime @default(now())
+
+  download DownloadEvent @relation(fields: [downloadId], references: [id], onDelete: Restrict)
+
+  @@map("download_point_awards")
+}
+
+model PlatformSettings {
+  id            String @id @default("marketplace")
+  commissionBps Int    @default(1500)
+
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  updatedBy User? @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@map("platform_settings")
+}
+
+model Purchase {
+  id        String @id @default(cuid())
+  buyerId   String
+  sellerId  String
+  projectId String
+
+  grossCents       Int
+  commissionBps    Int
+  platformFeeCents Int
+  creatorCents     Int
+
+  status PurchaseStatus @default(PENDING)
+
+  stripeCheckoutSessionId String? @unique
+  stripePaymentIntentId   String? @unique
+
+  paidAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  buyer   User    @relation("PurchaseBuyer", fields: [buyerId], references: [id], onDelete: Restrict)
+  seller  User    @relation("PurchaseSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+
+  license PluginLicense?
+
+  @@unique([id, buyerId, projectId])
+  @@index([buyerId, status])
+  @@index([sellerId, status])
+  @@index([projectId, status])
+  @@map("purchases")
+}
+
+model PluginLicense {
+  buyerId    String
+  projectId  String
+  purchaseId String
+
+  status LicenseStatus @default(ACTIVE)
+
+  grantedAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  purchase Purchase @relation(fields: [purchaseId, buyerId, projectId], references: [id, buyerId, projectId], onDelete: Restrict)
+
+  @@id([buyerId, projectId])
+  @@unique([purchaseId, buyerId, projectId])
+  @@index([projectId])
+  @@map("plugin_licenses")
+}
+
+model PayoutDestination {
+  id        String @id @default(cuid())
+  projectId String
+  creatorId String
+
+  provider PayoutProvider
+
+  destinationReference String
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  creator User    @relation(fields: [creatorId], references: [id], onDelete: Restrict)
+
+  payouts PayoutRequest[]
+
+  @@index([projectId, isActive])
+  @@index([creatorId])
+  @@map("payout_destinations")
+}
+
+model PayoutRequest {
+  id            String @id @default(cuid())
+  destinationId String
+
+  amountCents Int
+  status      PayoutStatus @default(REQUESTED)
+
+  providerTransferId String? @unique
+
+  requestedAt DateTime  @default(now())
+  approvedAt  DateTime?
+  paidAt      DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  destination PayoutDestination @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+
+  @@index([destinationId, status])
+  @@index([status, requestedAt])
+  @@map("payout_requests")
+}

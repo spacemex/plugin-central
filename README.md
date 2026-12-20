@@ -26,6 +26,9 @@ Plugin Central is currently under active development.
 - Catppuccin
 - Lucide React
 - Playwright
+- Docker Compose
+- PostgreSQL 17
+- Prisma ORM 7
 
 ## Getting Started
 
@@ -34,12 +37,278 @@ Plugin Central is currently under active development.
 - Node.js 24
 - npm
 - Git
+- Docker with Docker Compose
 
 ### Installation
 
     git clone https://github.com/spacemex/plugin-central.git
     cd plugin-central
     npm ci
+
+### Local Database
+
+Plugin Central uses PostgreSQL 17 running through Docker Compose.
+
+Copy `.env.example` to `.env` and configure a private database
+password before starting the database.
+
+Start PostgreSQL:
+
+    npm run db:up
+
+Check database status:
+
+    npm run db:status
+
+Open the PostgreSQL shell:
+
+    npm run db:shell
+
+View database logs:
+
+    npm run db:logs
+
+Stop PostgreSQL:
+
+    npm run db:stop
+
+The local database is accessible at 127.0.0.1:5433.
+
+Database files are stored in a persistent Docker volume.
+
+Never commit the `.env` file or real credentials.
+
+Do not run `docker compose down -v` unless you intend
+to permanently delete the local database.
+
+### Prisma ORM
+
+Generate the Prisma Client after installing dependencies:
+
+    npm run db:generate
+
+Apply existing database migrations:
+
+    npm run db:deploy
+
+Verify database connectivity:
+
+    npm run db:check
+
+Open the graphical database explorer:
+
+    npm run db:studio
+
+### Development Database Seeding
+
+Plugin Central includes optional development data for
+testing project discovery and community relationships.
+
+Enable seeding in your private `.env` file:
+
+    SEED_DEMO_DATA=true
+
+Start PostgreSQL and prepare the database:
+
+    npm run db:up
+    npm run db:deploy
+    npm run db:generate
+
+Insert development data:
+
+    npm run db:seed
+
+The seed can be executed multiple times without creating
+duplicate demonstration records or resetting the
+configured platform commission.
+
+Development seed data includes:
+
+- Example creator and player identities
+- Four public demonstration projects
+- One private draft project
+- Draft release metadata
+- Minecraft and Java compatibility records
+- Tags, likes, favorites, and comments
+
+Seed users do not have login credentials.
+
+No real files, financial transactions, licenses,
+download events, or payout requests are generated.
+
+Never enable demonstration seeding in production.
+
+### User Architecture
+
+Plugin Central uses a Better Auth-compatible database schema
+with separate users, accounts, sessions, and verification
+records.
+
+Staff roles:
+
+- USER
+- MOD
+- ADMIN
+- SUPER_ADMIN
+
+VIP is an independent user entitlement rather than a
+staff role.
+
+Authorization rules are centralized in:
+
+    src/lib/auth/permissions.ts
+
+Personal access tokens will use hashed credentials,
+scoped permissions, expiration, and revocation.
+
+Authentication and authorization enforcement are planned
+for Phase 4.
+
+### Project Architecture
+
+Projects support plugins and mods, multiple releases,
+file metadata, Minecraft compatibility, optional Java
+compatibility, and external project links.
+
+Prices are stored as integer USD cents.
+
+PostgreSQL constraints enforce:
+
+- Mods must always be free.
+- Prices cannot be negative.
+- Project slugs must use a valid lowercase format.
+- Project summaries cannot exceed 256 characters.
+- Download counters cannot be negative.
+- Uploaded files must have valid sizes and SHA-256 hashes.
+- Ready files must have scan and storage metadata.
+
+Custom SQL constraints are maintained through committed
+Prisma migrations.
+
+Actual uploaded files will be stored in object storage.
+
+### Community Architecture
+
+Plugin Central supports reusable user-generated project tags,
+comments, likes, favorites, and download tracking.
+
+Database constraints enforce:
+
+- A maximum of 25 unique tags per project.
+- One like per user per project.
+- One favorite per user per project.
+- Non-empty comments with a maximum of 2,000 characters.
+- Positive download point awards.
+- One point award per recorded download.
+
+Download events preserve the creator and advertising
+configuration at the time of download.
+
+Download point eligibility, advertising verification,
+anti-abuse protection, and reward processing will be
+implemented in later development phases.
+
+Community and project database constraints are verified
+through:
+
+    npm run test:integration
+
+### Marketplace Architecture
+
+Plugin Central supports premium plugin purchases,
+lifetime project licenses, and creator payout records.
+
+The platform commission is configurable through
+PlatformSettings, with an initial rate of 15%.
+
+Commission rates are stored in integer basis points.
+Each purchase preserves its original commission rate
+and monetary allocation.
+
+Mods must always remain free.
+
+Guest and registered user downloads are eligible for
+creator download points when advertising is enabled
+and all eligibility checks pass.
+
+Payout destinations are private. Public project pages
+may expose payout dates and non-sensitive status data.
+
+Payment processing, license activation, financial
+reconciliation, payout execution, and administrative
+settings management will be implemented in later phases.
+
+### Database Integration Testing
+
+Start PostgreSQL and apply all migrations before running:
+
+    npm run test:integration
+
+Integration tests use temporary records within a
+transaction and roll back their changes afterward.
+
+Never run integration tests against production.
+
+### Unit Testing
+
+Run the application logic and permissions tests:
+
+    npm run test:unit
+
+### Modifying the Database Schema
+
+Edit `prisma/schema.prisma`, then run:
+
+    npm run db:format
+    npm run db:validate
+    npm run db:migrate -- --name descriptive_migration_name
+    npm run db:generate
+    npm run db:check
+
+Commit all schema and migration changes.
+
+Do not commit generated Prisma Client files or private
+environment variables.
+
+Never reset a database unless you intend to erase its data.
+
+### Database-Powered Discovery
+
+The homepage, Discover, Plugins, and Mods pages query
+PostgreSQL through Prisma.
+
+Public queries are restricted to published projects.
+
+Discovery supports:
+
+- Case-insensitive keyword searching
+- Project name, creator, summary, slug, and tag matching
+- Plugin and mod filtering
+- Sorting by downloads, publication date, likes, and name
+- Pagination with 12 projects per page
+- Actual database statistics
+
+Start the development infrastructure before running
+the application:
+
+    npm run db:up
+    npm run db:deploy
+    npm run db:generate
+    npm run dev
+
+Optional development data can be inserted with:
+
+    npm run db:seed
+
+The database must be seeded with the expected fixtures
+before running browser tests.
+
+Hardcoded demonstration projects are retained only
+for the development UI showcase.
+
+Authentication, publishing, actual file hosting,
+payment processing, and production security enforcement
+remain under development.
 
 ### Development
 
@@ -84,7 +353,7 @@ View the generated test report:
 
 - [x] Phase 1 - Project initialization
 - [x] Phase 2 - Website foundation
-- [ ] Phase 3 - Database architecture
+- [X] Phase 3 - Database architecture
 - [ ] Phase 4 - Authentication and permissions
 - [ ] Phase 5 - Project management
 - [ ] Phase 6 - File hosting
@@ -95,7 +364,10 @@ View the generated test report:
 
 ## Development Status
 
-The website currently uses demonstration project data.
+The website uses PostgreSQL for public project discovery.
+Optional development seed records are available for
+testing.
+
 Authentication, file hosting, payments, and publishing
 are not yet implemented.
 
