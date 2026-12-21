@@ -26,7 +26,7 @@
     "db:migrate:status": "prisma migrate status",
     "db:studio": "prisma studio",
     "db:check": "tsx scripts/check-db.ts",
-    "test:unit": "node --import tsx --test tests/unit/permissions.test.ts tests/unit/marketplace.test.ts tests/unit/project-filters.test.ts",
+    "test:unit": "node --import tsx --test tests/unit/permissions.test.ts tests/unit/marketplace.test.ts tests/unit/project-filters.test.ts tests/unit/auth-validation.test.ts",
     "test:integration": "node --import tsx --test tests/integration/project-schema.test.ts tests/integration/community-schema.test.ts tests/integration/marketplace-schema.test.ts",
     "db:seed": "prisma db seed"
   },

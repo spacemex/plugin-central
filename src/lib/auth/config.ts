@@ -1,6 +1,18 @@
 import {betterAuth} from "better-auth";
 import {prismaAdapter} from "better-auth/adapters/prisma";
 import {username} from "better-auth/plugins";
+import {createAuthMiddleware, APIError,} from "better-auth/api";
+import {
+    isValidUsername,
+    isValidEmail,
+    isValidPassword,
+    normalizeEmail,
+    normalizeUsername,
+    USERNAME_MIN_LENGTH,
+    USERNAME_MAX_LENGTH,
+    PASSWORD_MIN_LENGTH,
+    PASSWORD_MAX_LENGTH,
+} from "./validation";
 
 import type {PrismaClient,} from "@/generated/prisma/client";
 
@@ -22,6 +34,8 @@ export function createAuth(prisma: PrismaClient) {
         throw new Error("BETTER_AUTH_URL must use HTTP or HTTPS.");
     }
 
+    const registrationEnabled = process.env.AUTH_REGISTRATION_ENABLED === "true" && ["localhost", "127.0.0.1"].includes(origin.hostname);
+
     return betterAuth({
         appName: "Plugin Central",
         secret,
@@ -35,14 +49,18 @@ export function createAuth(prisma: PrismaClient) {
         }),
         emailAndPassword: {
             enabled: true,
-            disableSignUp: true,
-            minPasswordLength: 12,
-            maxPasswordLength: 128,
+            disableSignUp: !registrationEnabled,
+            minPasswordLength: PASSWORD_MIN_LENGTH,
+            maxPasswordLength: PASSWORD_MAX_LENGTH,
             autoSignIn: false,
             requireEmailVerification: true,
             revokeSessionsOnPasswordReset: true,
         },
-
+        emailVerification: {
+            sendOnSignUp: false,
+            sendOnSignIn: false,
+            autoSignInAfterVerification: false,
+        },
         session: {
             expiresIn: 60 * 60 * 24 * 7,
             updateAge: 60 * 60 * 24,
@@ -51,25 +69,19 @@ export function createAuth(prisma: PrismaClient) {
                 enabled: false,
             },
         },
-
         user: {
             changeEmail: {
                 enabled: false,
             },
-
             deleteUser: {
                 enabled: false,
             },
         },
-
         rateLimit: {
             enabled: true,
-
             window: 60,
             max: 100,
-
             storage: "memory",
-
             customRules: {
                 "/sign-in/email": {
                     window: 60,
@@ -87,7 +99,6 @@ export function createAuth(prisma: PrismaClient) {
                 },
             },
         },
-
         advanced: {
             cookiePrefix: "plugin-central",
             useSecureCookies: origin.protocol === "https:",
@@ -96,17 +107,55 @@ export function createAuth(prisma: PrismaClient) {
                 validateSchema: true,
             },
         },
+        hooks: {
+            before: createAuthMiddleware(async (ctx) => {
+                if (ctx.path !== "/sign-up/email") {
+                    return;
+                }
 
+                if (!registrationEnabled) {
+                    throw new APIError("FORBIDDEN", {message: "Registration is currently unavailable."});
+                }
+
+                const username = ctx.body?.username;
+                const email = ctx.body?.email;
+                const password = ctx.body?.password;
+
+                if (typeof username !== "string" || !isValidUsername(username)) {
+                    throw new APIError("BAD_REQUEST", {message: "Username must contain 3–30 letters, numbers or underscores."});
+                }
+
+                if (typeof email !== "string" || !isValidEmail(normalizeEmail(email))) {
+                    throw new APIError("BAD_REQUEST", {message: "Enter a valid email address."});
+                }
+
+                if (typeof password !== "string" || !isValidPassword(password)) {
+                    throw new APIError("BAD_REQUEST", {message: "Password must contain 12–128 characters."});
+                }
+
+                return {
+                    context: {
+                        ...ctx,
+                        body: {
+                            name: username,
+                            username,
+                            displayUsername: username,
+                            email: normalizeEmail(email),
+                            password,
+                        },
+                    },
+                };
+            }),
+        },
         plugins: [
             username({
-                minUsernameLength: 3,
-                maxUsernameLength: 30,
-                usernameNormalization: (value) => value.toLowerCase(),
-                usernameValidator: (value) => /^[a-zA-Z0-9_]+$/.test(value),
-                displayUsernameValidator: (value) => /^[a-zA-Z0-9_]{3,30}$/.test(value),
+                minUsernameLength: USERNAME_MIN_LENGTH,
+                maxUsernameLength: USERNAME_MAX_LENGTH,
+                usernameNormalization: normalizeUsername,
+                usernameValidator: isValidUsername,
+                displayUsernameValidator: isValidUsername,
             }),
         ],
-
         telemetry: {
             enabled: false,
         },

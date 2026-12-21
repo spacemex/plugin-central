@@ -37,6 +37,7 @@ export default defineConfig({
         timeout: 120_000,
         env: {
             BETTER_AUTH_URL: "http://127.0.0.1:3100",
+            AUTH_REGISTRATION_ENABLED: "true",
         },
     },
 });

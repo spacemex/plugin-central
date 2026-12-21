@@ -68,29 +68,23 @@ test("authentication recognizes available usernames", async ({request}) => {
     });
 });
 
-test("public registration is temporarily disabled", async ({request}) => {
-    const suffix = randomUUID()
-        .replaceAll("-", "")
-        .slice(0, 16);
+test("registration requires a username", async ({request}) => {
+    const suffix = randomUUID().replaceAll("-", "");
 
     const response = await request.post(
         "/api/auth/sign-up/email",
         {
-            headers: {
-                origin,
-            },
+            headers: {origin},
 
             data: {
                 name: "Registration Test",
-                username: `test_${suffix}`,
                 email: `${suffix}@example.invalid`,
                 password: "DevelopmentTestPassword123",
             },
         }
     );
 
-    expect(response.status()).toBeGreaterThanOrEqual(400);
-    expect(response.status()).toBeLessThan(500);
+    expect(response.status()).toBe(400);
 });
 
 test("unauthenticated users cannot update their profile", async ({request}) => {

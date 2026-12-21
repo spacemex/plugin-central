@@ -150,3 +150,7 @@ button:not(:disabled) {
         transition-duration: 0.01ms !important;
     }
 }
+
+.custom-password-toggle::-ms-reveal {
+    display: none;
+}
