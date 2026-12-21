@@ -1,34 +1,51 @@
 import type {Metadata} from "next";
-import Link from "next/link";
+
+import {Puzzle} from "lucide-react";
 
 import {Island} from "@/components/ui/island";
+import {SignInForm} from "@/components/auth/sign-in-form";
 
 export const metadata: Metadata = {
     title: "Sign In",
+    description: "Sign in to your Plugin Central account.",
+
+    robots: {
+        index: false,
+        follow: false,
+    },
 };
 
 export default function SignInPage() {
     return (
-        <main className="page-shell flex flex-1 items-center justify-center py-8">
+        <main className="page-shell flex flex-1
+                         items-center justify-center
+                         py-8 sm:py-12">
 
             <Island
                 variant="outline"
-                className="w-full max-w-md space-y-5 p-6"
+                className="w-full max-w-md p-6 sm:p-8"
             >
-                <h1 className="text-3xl font-bold">
-                    Sign in to Plugin Central
-                </h1>
+                <div className="mb-6 space-y-3">
+                    <div className="flex size-12
+                                    items-center justify-center
+                                    rounded-xl bg-primary
+                                    text-primary-foreground">
+                        <Puzzle
+                            size={26}
+                            aria-hidden="true"
+                        />
+                    </div>
 
-                <p className="text-sm text-muted">
-                    Sign-in functionality is coming soon.
-                </p>
+                    <h1 className="text-3xl font-bold">
+                        Welcome back.
+                    </h1>
 
-                <Link
-                    href="/sign-up"
-                    className="flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 font-medium text-primary-foreground"
-                >
-                    Create an account
-                </Link>
+                    <p className="text-sm text-muted">
+                        Sign in to your Plugin Central account.
+                    </p>
+                </div>
+
+                <SignInForm/>
             </Island>
         </main>
     );

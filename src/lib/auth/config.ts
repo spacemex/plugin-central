@@ -147,6 +147,31 @@ export function createAuth(prisma: PrismaClient) {
                 };
             }),
         },
+        databaseHooks: {
+            session: {
+                create: {
+                    before: async (session) => {
+                        const user = await prisma.user.findUnique({
+                            where: {
+                                id: session.userId,
+                            },
+                            select: {
+                                banned: true,
+                                emailVerified: true,
+                            },
+                        });
+
+                        if (!user || user.banned) {
+                            throw new APIError("FORBIDDEN", {message: "This account cannot sign in."});
+                        }
+
+                        if (!user.emailVerified) {
+                            throw new APIError("FORBIDDEN", {message: "Email verification is required."});
+                        }
+                    },
+                },
+            },
+        },
         plugins: [
             username({
                 minUsernameLength: USERNAME_MIN_LENGTH,

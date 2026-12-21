@@ -273,6 +273,60 @@ validation is implemented.
 
 Never commit authentication secrets to GitHub.
 
+### Account Registration
+
+Development account registration is available at:
+
+    /sign-up
+
+Enable registration in the private environment file:
+
+    AUTH_REGISTRATION_ENABLED=true
+
+Registration is currently restricted to local authentication
+origins and the CI test environment.
+
+Usernames contain 3–30 letters, numbers, or underscores.
+Passwords contain 12–128 characters.
+
+Registration is validated on both the client and server.
+New users receive the USER role and no VIP privileges.
+
+Passwords are hashed through Better Auth.
+
+New accounts require email verification before signing in.
+Email verification delivery and the sign-in interface
+remain under development.
+
+### Account Authentication
+
+Users can sign in at:
+
+    /sign-in
+
+Authentication supports email addresses and
+case-insensitive usernames.
+
+The application supports:
+
+- Password-based authentication
+- Remember me
+- Authenticated navigation
+- Account dropdown
+- Sign-out and current session invalidation
+- Email verification enforcement
+- Banned account session restrictions
+
+Sessions are managed through Better Auth and stored
+in PostgreSQL.
+
+Automated authentication tests create temporary local
+test accounts and remove them afterward.
+
+Email verification delivery, password recovery,
+multi-device session management, and user profiles
+remain under development.
+
 ### Database Integration Testing
 
 Start PostgreSQL and apply all migrations before running:

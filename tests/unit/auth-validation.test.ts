@@ -8,6 +8,8 @@ import {
     normalizeUsername,
     normalizeEmail,
     validateRegistration,
+    validateSignIn,
+    getIdentifierType
 } from "@/lib/auth/validation.ts";
 
 test("normalizes usernames and emails", () => {
@@ -83,4 +85,59 @@ test("reports multiple validation errors", () => {
     });
 
     assert.equal(errors.length, 4);
+});
+
+test("detects email authentication", () => {
+    assert.equal(
+        getIdentifierType("player@example.com"),
+        "email"
+    );
+});
+
+test("detects username authentication", () => {
+    assert.equal(
+        getIdentifierType("ExamplePlayer"),
+        "username"
+    );
+});
+
+test("accepts valid sign-in identifiers", () => {
+    for (const identifier of [
+        "ExamplePlayer",
+        "player@example.com",
+        "  ExamplePlayer  ",
+    ]) {
+        assert.deepEqual(
+            validateSignIn({
+                identifier,
+                password: "DevelopmentPassword123",
+            }),
+            []
+        );
+    }
+});
+
+test("rejects missing sign-in credentials", () => {
+    assert.equal(
+        validateSignIn({
+            identifier: "",
+            password: "",
+        }).length,
+        2
+    );
+});
+
+test("rejects malformed sign-in identifiers", () => {
+    for (const identifier of [
+        "invalid@",
+        "player name",
+        "!",
+    ]) {
+        assert.ok(
+            validateSignIn({
+                identifier,
+                password: "DevelopmentPassword123",
+            }).length > 0
+        );
+    }
 });

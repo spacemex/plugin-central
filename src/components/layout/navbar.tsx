@@ -4,9 +4,10 @@ import {useRef, useState} from "react";
 import Link from "next/link";
 import Form from "next/form";
 import {usePathname} from "next/navigation";
+import {AccountMenu} from "@/components/auth/account-menu";
 
 import {
-    Puzzle, Compass, Box, Upload, Search, Menu, X, LogIn,
+    Puzzle, Compass, Box, Upload, Search, Menu, X,
 } from "lucide-react";
 
 import {Button} from "@/components/ui/button";
@@ -94,9 +95,9 @@ function NavbarContent({pathname}: { pathname: string }) {
                     <div className="hidden items-center gap-3 lg:flex">
                         <ThemeSwitcher compact/>
 
-                        <SignInLink
+                        <AccountMenu
                             active={pathname === "/sign-in"}
-                            onClick={closeMenu}
+                            onNavigate={closeMenu}
                         />
                     </div>
 
@@ -191,32 +192,16 @@ function NavbarContent({pathname}: { pathname: string }) {
                     </Form>
 
                     {/* Mobile controls */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3 lg:hidden">
+                    <div
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3 lg:hidden">
                         <ThemeSwitcher compact/>
-                        <SignInLink
+                        <AccountMenu
                             active={pathname === "/sign-in"}
-                            onClick={closeMenu}
+                            onNavigate={closeMenu}
                         />
                     </div>
                 </div>
             </Island>
         </header>
-    );
-}
-
-function SignInLink({active, onClick,}: {
-    active: boolean;
-    onClick: () => void;
-}) {
-    return (
-        <Link
-            href="/sign-in"
-            onClick={onClick}
-            aria-current={active ? "page" : undefined}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
-        >
-            <LogIn size={17} aria-hidden="true"/>
-            Sign in
-        </Link>
     );
 }

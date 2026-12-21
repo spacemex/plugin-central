@@ -51,3 +51,36 @@ export function validateRegistration(input: RegistrationInput): string[] {
 
     return errors;
 }
+
+export interface SignInInput {
+    identifier: string;
+    password: string;
+}
+
+export function getIdentifierType(identifier: string): "email" | "username" {
+    return identifier.includes("@") ? "email" : "username";
+}
+
+export function validateSignIn(input: SignInInput): string[] {
+    const errors: string[] = [];
+
+    const identifier = input.identifier.trim();
+
+    if (!identifier) {
+        errors.push("Enter your email address or username.");
+    } else if (getIdentifierType(identifier) === "email") {
+        if (!isValidEmail(normalizeEmail(identifier))) {
+            errors.push("Enter a valid email address.");
+        }
+    } else if (!isValidUsername(identifier)) {
+        errors.push("Enter a valid username.");
+    }
+
+    if (!input.password) {
+        errors.push("Enter your password.");
+    } else if (input.password.length > PASSWORD_MAX_LENGTH) {
+        errors.push("Password is too long.");
+    }
+
+    return errors;
+}
