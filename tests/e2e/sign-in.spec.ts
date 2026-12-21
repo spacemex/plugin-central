@@ -20,9 +20,8 @@ interface TestAccount {
 const test = base.extend<{
     account: TestAccount;
 }>({
-    account: async ({}, use) => {
+    account: async ({}, runWithAccount) => {
         const connectionString = process.env.DATABASE_URL;
-
         if (!connectionString) {
             throw new Error("DATABASE_URL is required.");
         }
@@ -98,7 +97,7 @@ const test = base.extend<{
                 throw error;
             }
 
-            await use({
+            await runWithAccount({
                 id,
                 username,
                 email,

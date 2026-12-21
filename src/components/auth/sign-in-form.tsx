@@ -2,6 +2,7 @@
 
 import {useState, type FormEvent} from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 
 import {
     Eye,
@@ -24,6 +25,7 @@ import {
 } from "@/lib/auth/validation";
 
 export function SignInForm() {
+    const router = useRouter();
     const [pending, setPending] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [errors, setErrors] = useState<string[]>([]);
@@ -78,7 +80,8 @@ export function SignInForm() {
                 return;
             }
 
-            window.location.assign("/");
+            router.replace("/");
+            router.refresh();
         } catch {
             setErrors(["Unable to connect to the authentication server. Try again."]);
         } finally {

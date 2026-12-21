@@ -2,6 +2,7 @@
 
 import {useState} from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 
 import {
     UserRound,
@@ -23,6 +24,7 @@ export function AccountMenu({
                                 active = false,
                                 onNavigate,
                             }: AccountMenuProps) {
+    const router = useRouter();
     const {
         data: session,
         isPending,
@@ -50,7 +52,8 @@ export function AccountMenu({
 
             onNavigate?.();
 
-            window.location.assign("/");
+            router.replace("/");
+            router.refresh();
         } catch {
             setError("Unable to sign out. Try again.");
         } finally {
