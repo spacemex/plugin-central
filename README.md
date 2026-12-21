@@ -238,6 +238,41 @@ Payment processing, license activation, financial
 reconciliation, payout execution, and administrative
 settings management will be implemented in later phases.
 
+### Authentication Architecture
+
+Plugin Central uses Better Auth with Prisma and PostgreSQL.
+
+Authentication supports email/password credentials and
+case-insensitive usernames.
+
+Required environment variables:
+
+    BETTER_AUTH_URL=http://localhost:3000
+    BETTER_AUTH_SECRET=<private generated secret>
+
+Generate a secret using:
+
+    node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+
+The authentication API is mounted at:
+
+    /api/auth/[...all]
+
+The authentication engine uses the existing users,
+accounts, sessions, and verifications tables.
+
+Check schema compatibility with:
+
+    npx auth@1.7 check schema --config ./scripts/auth-config.ts
+
+Staff roles, VIP entitlements, and moderation permissions
+are managed separately by Plugin Central.
+
+Public registration remains disabled until registration
+validation is implemented.
+
+Never commit authentication secrets to GitHub.
+
 ### Database Integration Testing
 
 Start PostgreSQL and apply all migrations before running:
