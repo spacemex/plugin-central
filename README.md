@@ -327,6 +327,37 @@ Email verification delivery, password recovery,
 multi-device session management, and user profiles
 remain under development.
 
+### Session Management
+
+Authenticated users can manage their sessions at:
+
+    /account/security
+
+The security page provides:
+
+- Active session listings
+- Browser and operating system information
+- Current session identification
+- Individual session revocation
+- Revocation of all other sessions
+
+Sessions are stored in PostgreSQL and managed through
+Better Auth.
+
+Protected application operations validate the authenticated
+session and retrieve current account permissions directly
+from the database.
+
+Expired, revoked, banned, and unverified accounts cannot
+access protected application pages.
+
+Session management operations validate ownership on
+the server. Other devices' session tokens are not passed
+into the security page.
+
+Authentication tests use reusable temporary account
+fixtures located in tests/fixtures/auth.ts.
+
 ### Database Integration Testing
 
 Start PostgreSQL and apply all migrations before running:

@@ -10,6 +10,7 @@ import {
     LogIn,
     LogOut,
     LoaderCircle,
+    ShieldCheck
 } from "lucide-react";
 
 import {Button} from "@/components/ui/button";
@@ -181,6 +182,21 @@ export function AccountMenu({
                         {error}
                     </p>
                 )}
+
+                <Link
+                    href="/account/security"
+                    onClick={onNavigate}
+                    className="mt-3 flex min-h-11 items-center gap-2
+               rounded-xl px-3 text-sm font-medium
+               hover:bg-surface"
+                >
+                    <ShieldCheck
+                        size={17}
+                        aria-hidden="true"
+                    />
+
+                    Account security
+                </Link>
 
                 <Button
                     variant="danger"
