@@ -77,7 +77,7 @@ test("users can sign in by email and sign out", async ({
     }).toBe(true);
 
     await expect(
-        page.getByRole("link", {
+        page.getByRole("banner").getByRole("link", {
             name: "Sign in",
             exact: true,
         })
