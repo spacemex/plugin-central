@@ -1,33 +1,22 @@
-import type {Metadata} from "next";
-import {notFound} from "next/navigation";
-import {demoProjects} from "@/lib/demo-projects";
-import {
-    Search,
-    Download,
-    Plus,
-    Trash2,
-    Settings,
-} from "lucide-react";
+import type {Metadata} from 'next';
+import {notFound} from 'next/navigation';
 
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import {Badge} from "@/components/ui/badge";
+import {demoProjects} from '@/lib/demo-projects';
 
-import {
-    Island,
-    IslandHeader,
-    IslandTitle,
-    IslandDescription,
-} from "@/components/ui/island";
+import {Search, Download, Plus, Trash2, Settings} from 'lucide-react';
 
-import {ProjectCard} from "@/components/projects/project-card";
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {Badge} from '@/components/ui/badge';
+import {Island, IslandHeader, IslandTitle, IslandDescription} from '@/components/ui/island';
+import {ProjectCard} from '@/components/projects/project-card';
 
 export const metadata: Metadata = {
     title: "UI Showcase",
     robots: {
         index: false,
-        follow: false,
-    },
+        follow: false
+    }
 };
 
 export default function UIShowcasePage() {
@@ -37,66 +26,48 @@ export default function UIShowcasePage() {
 
     return (
         <main className="page-shell flex flex-1 flex-col gap-6 py-4 sm:py-6">
-
-            {/* Welcome */}
             <Island padding="lg">
                 <p className="mb-2 text-sm font-semibold text-primary">
                     DEVELOPMENT PREVIEW
                 </p>
-
                 <h1 className="text-4xl font-bold sm:text-5xl">
                     Plugin Central
                 </h1>
-
                 <p className="mt-3 text-muted">
                     Discover, publish, and share Minecraft plugins
                     and mods with the community.
                 </p>
             </Island>
-
-            {/* Buttons */}
             <Island>
                 <IslandHeader>
                     <IslandTitle>Buttons</IslandTitle>
-
                     <IslandDescription>
                         Reusable button variants and sizes.
                     </IslandDescription>
                 </IslandHeader>
-
                 <div className="flex flex-wrap items-center gap-3">
                     <Button>
                         <Download size={16}/>
                         Download
                     </Button>
-
                     <Button variant="secondary">
                         <Plus size={16}/>
                         Create Project
                     </Button>
-
                     <Button variant="outline">
                         Outline
                     </Button>
-
                     <Button variant="ghost">
                         Ghost
                     </Button>
-
                     <Button variant="danger">
                         <Trash2 size={16}/>
                         Delete
                     </Button>
-
                     <Button disabled>
                         Disabled
                     </Button>
-
-                    <Button
-                        variant="secondary"
-                        size="icon"
-                        aria-label="Settings"
-                    >
+                    <Button variant="secondary" size="icon" aria-label="Settings">
                         <Settings size={18}/>
                     </Button>
                 </div>
@@ -107,27 +78,18 @@ export default function UIShowcasePage() {
                     <Button size="lg">Large</Button>
                 </div>
             </Island>
-
-
-            {/* Inputs */}
             <Island>
                 <IslandHeader>
                     <IslandTitle>Inputs</IslandTitle>
-
                     <IslandDescription>
                         Text fields and search components.
                     </IslandDescription>
                 </IslandHeader>
-
                 <div className="grid gap-4 sm:grid-cols-2">
-
                     <div className="relative">
-                        <Search
-                            size={18}
-                            aria-hidden="true"
-                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                        <Search size={18} aria-hidden="true"
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
                         />
-
                         <Input
                             type="search"
                             aria-label="Search projects"
@@ -135,37 +97,18 @@ export default function UIShowcasePage() {
                             className="pl-10"
                         />
                     </div>
-
-                    <Input
-                        aria-label="Username"
-                        placeholder="Username"
-                    />
-
-                    <Input
-                        type="email"
-                        aria-label="Email address"
-                        placeholder="Email address"
-                    />
-
-                    <Input
-                        aria-label="Disabled input"
-                        placeholder="Disabled input"
-                        disabled
-                    />
-
+                    <Input aria-label="Username" placeholder="Username"/>
+                    <Input type="email" aria-label="Email address" placeholder="Email address"/>
+                    <Input aria-label="Disabled input" placeholder="Disabled input" disabled/>
                 </div>
             </Island>
-
-            {/* Badges */}
             <Island>
                 <IslandHeader>
                     <IslandTitle>Badges</IslandTitle>
-
                     <IslandDescription>
                         Project categories and statuses.
                     </IslandDescription>
                 </IslandHeader>
-
                 <div className="flex flex-wrap gap-2">
                     <Badge>Default</Badge>
                     <Badge variant="primary">Premium</Badge>
@@ -175,29 +118,20 @@ export default function UIShowcasePage() {
                     <Badge variant="info">Mod</Badge>
                 </div>
             </Island>
-
-
-            {/* Project Cards */}
             <Island>
                 <IslandHeader>
                     <IslandTitle>Project Cards</IslandTitle>
-
                     <IslandDescription>
                         Example projects for testing our components.
                         These are not real listings.
                     </IslandDescription>
                 </IslandHeader>
-
                 <div className="grid gap-4 sm:grid-cols-2">
-                    {demoProjects.map((project) => (
-                        <ProjectCard
-                            key={project.slug}
-                            {...project}
-                        />
+                    {demoProjects.map((p) => (
+                        <ProjectCard key={p.slug}{...p}/>
                     ))}
                 </div>
             </Island>
-
         </main>
     );
 }

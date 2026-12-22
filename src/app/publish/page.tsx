@@ -1,8 +1,9 @@
-import type {Metadata} from "next";
-import {PagePlaceholder} from "@/components/layout/page-placeholder";
+import type {Metadata} from 'next';
+
+import {PagePlaceholder} from '@/components/layout/page-placeholder';
 
 export const metadata: Metadata = {
-    title: "Publish",
+    title: "Publish"
 };
 
 export default function PublishPage() {

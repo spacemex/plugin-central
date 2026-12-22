@@ -1,25 +1,19 @@
-import type {Metadata} from "next";
+import type {Metadata} from 'next';
 
-import {
-    ProjectCatalog,
-} from "@/components/projects/project-catalog";
+import {ProjectCatalog} from '@/components/projects/project-catalog';
 
-import type {
-    CatalogSearchParams,
-} from "@/lib/projects/filters";
+import type {CatalogSearchParams} from '@/lib/projects/filters';
 
 export const metadata: Metadata = {
     title: "Discover",
-    description: "Discover Minecraft plugins and mods.",
+    description: "Discover Minecraft plugins and mods."
 };
 
 interface DiscoverPageProps {
     searchParams: Promise<CatalogSearchParams>;
 }
 
-export default function DiscoverPage({
-                                         searchParams,
-                                     }: DiscoverPageProps) {
+export default function DiscoverPage({searchParams}: DiscoverPageProps) {
     return (
         <ProjectCatalog
             title="Discover"

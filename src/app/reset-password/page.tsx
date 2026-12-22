@@ -1,22 +1,15 @@
-import type {Metadata} from "next";
+import type {Metadata} from 'next';
 
-import {
-    RecoveryPage,
-} from "@/components/auth/recovery-page";
-
-import {
-    ResetPasswordForm,
-} from "@/components/auth/reset-password-form";
+import {RecoveryPage} from '@/components/auth/recovery-page';
+import {ResetPasswordForm} from '@/components/auth/reset-password-form';
 
 export const metadata: Metadata = {
     title: "Reset Password",
-
     robots: {
         index: false,
-        follow: false,
+        follow: false
     },
-
-    referrer: "no-referrer",
+    referrer: "no-referrer"
 };
 
 export default function ResetPasswordPage() {
