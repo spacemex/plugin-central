@@ -94,14 +94,22 @@ export function SignUpForm() {
 
                 <p className="text-sm text-muted">
                     If a new account was created,
-                    email verification is required
-                    before signing in.
+                    a verification email will be sent
+                    to the address you provided.
                 </p>
 
                 <p className="text-sm text-muted">
-                    Verification email delivery is not
-                    available in this development preview yet.
+                    Open the verification link before
+                    signing in to your account.
                 </p>
+
+                <Link
+                    href="/verify-email"
+                    className="block text-sm font-medium
+               text-primary hover:underline"
+                >
+                    Resend verification email
+                </Link>
 
                 <Link
                     href="/sign-in"

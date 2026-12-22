@@ -358,6 +358,46 @@ into the security page.
 Authentication tests use reusable temporary account
 fixtures located in tests/fixtures/auth.ts.
 
+### Email Verification and Password Recovery
+
+Plugin Central uses Nodemailer for transactional
+email delivery through SMTP.
+
+Mailpit captures development emails locally.
+
+Start the development infrastructure:
+
+    npm run db:up
+
+The Mailpit inbox is available at:
+
+    http://localhost:8025
+
+Authentication routes:
+
+- /sign-up
+- /sign-in
+- /verify-email
+- /forgot-password
+- /reset-password
+- /account/security
+
+Verification links expire after one hour.
+
+Password reset links expire after 30 minutes.
+Successful password recovery invalidates all existing
+sessions belonging to the account.
+
+Run all browser and email authentication tests with:
+
+    npm run test:e2e:all
+
+The development Mailpit instance must never be exposed
+publicly.
+
+Production SMTP credentials belong in private
+environment variables.
+
 ### Database Integration Testing
 
 Start PostgreSQL and apply all migrations before running:

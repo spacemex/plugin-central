@@ -2,6 +2,7 @@ import {betterAuth} from "better-auth";
 import {prismaAdapter} from "better-auth/adapters/prisma";
 import {username} from "better-auth/plugins";
 import {createAuthMiddleware, APIError,} from "better-auth/api";
+
 import {
     isValidUsername,
     isValidEmail,
@@ -13,6 +14,8 @@ import {
     PASSWORD_MIN_LENGTH,
     PASSWORD_MAX_LENGTH,
 } from "./validation";
+
+import {sendEmail} from "@/lib/email/mailer";
 
 import type {PrismaClient,} from "@/generated/prisma/client";
 
@@ -46,7 +49,9 @@ export function createAuth(prisma: PrismaClient) {
         ],
         database: prismaAdapter(prisma, {
             provider: "postgresql",
+            transaction: true,
         }),
+
         emailAndPassword: {
             enabled: true,
             disableSignUp: !registrationEnabled,
@@ -55,11 +60,66 @@ export function createAuth(prisma: PrismaClient) {
             autoSignIn: false,
             requireEmailVerification: true,
             revokeSessionsOnPasswordReset: true,
+            resetPasswordTokenExpiresIn: 60 * 30,
+
+            sendResetPassword: async ({user, token}) => {
+                const link = new URL("/reset-password", origin.origin);
+
+                link.searchParams.set("token", token);
+
+                await sendEmail({
+                    to: user.email,
+                    subject: "Reset your Plugin Central password",
+
+                    text: [
+                        "Plugin Central password recovery",
+                        "",
+                        "A password reset was requested for your account.",
+                        "",
+                        "Choose a new password using this link:",
+                        "",
+                        link.href,
+                        "",
+                        "This link expires in 30 minutes.",
+                        "",
+                        "If you did not request a password reset, ignore this email.",
+                        "",
+                        "Plugin Central",
+                    ].join("\n"),
+                });
+            },
         },
         emailVerification: {
-            sendOnSignUp: false,
+            sendOnSignUp: true,
             sendOnSignIn: false,
             autoSignInAfterVerification: false,
+            expiresIn: 60 * 60,
+
+            sendVerificationEmail: async ({user, token}) => {
+                const link = new URL("/api/auth/verify-email", origin.origin);
+
+                link.searchParams.set("token", token);
+                link.searchParams.set("callbackURL", new URL("/verify-email?complete=1", origin.origin).href);
+
+                await sendEmail({
+                    to: user.email,
+                    subject: "Verify your Plugin Central email",
+
+                    text: [
+                        "Welcome to Plugin Central!",
+                        "",
+                        "Verify your email address using the link below:",
+                        "",
+                        link.href,
+                        "",
+                        "This link expires in 1 hour.",
+                        "",
+                        "If you did not request this email, you can ignore it.",
+                        "",
+                        "Plugin Central",
+                    ].join("\n"),
+                });
+            },
         },
         session: {
             expiresIn: 60 * 60 * 24 * 7,
@@ -94,6 +154,21 @@ export function createAuth(prisma: PrismaClient) {
                 },
 
                 "/sign-up/email": {
+                    window: 60,
+                    max: 5,
+                },
+
+                "/send-verification-email": {
+                    window: 60,
+                    max: 3,
+                },
+
+                "/request-password-reset": {
+                    window: 60,
+                    max: 3,
+                },
+
+                "/reset-password": {
                     window: 60,
                     max: 5,
                 },

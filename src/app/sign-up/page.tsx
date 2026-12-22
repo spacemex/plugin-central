@@ -53,11 +53,6 @@ export default function SignUpPage() {
                             <p className="text-sm text-muted">
                                 Join the Plugin Central community.
                             </p>
-
-                            <p className="text-xs text-muted">
-                                Development preview — email verification
-                                delivery is not available yet.
-                            </p>
                         </div>
 
                         <SignUpForm/>

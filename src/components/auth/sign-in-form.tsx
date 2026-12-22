@@ -2,7 +2,10 @@
 
 import {useState, type FormEvent} from "react";
 import Link from "next/link";
-import {useRouter} from "next/navigation";
+import {
+    useRouter,
+    useSearchParams,
+} from "next/navigation";
 
 import {
     Eye,
@@ -26,6 +29,7 @@ import {
 
 export function SignInForm() {
     const router = useRouter();
+    const params = useSearchParams();
     const [pending, setPending] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [errors, setErrors] = useState<string[]>([]);
@@ -96,6 +100,17 @@ export function SignInForm() {
             noValidate
             className="flex flex-col gap-5"
         >
+            {params.get("reset") === "1" && (
+                <p
+                    role="status"
+                    className="rounded-xl bg-success/10
+                   p-3 text-sm text-success"
+                >
+                    If your password reset was successful,
+                    sign in using your new password.
+                </p>
+            )}
+
             {errors.length > 0 && (
                 <div
                     role="alert"
@@ -181,6 +196,24 @@ export function SignInForm() {
 
                     Remember me
                 </label>
+
+                <div className="flex flex-wrap justify-between gap-3">
+                    <Link
+                        href="/forgot-password"
+                        className="text-sm font-medium
+                   text-primary hover:underline"
+                    >
+                        Forgot password?
+                    </Link>
+
+                    <Link
+                        href="/verify-email"
+                        className="text-sm font-medium
+                   text-primary hover:underline"
+                    >
+                        Resend verification
+                    </Link>
+                </div>
 
                 <Button
                     type="submit"

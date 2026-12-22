@@ -4,6 +4,8 @@ import {test, expect} from "@playwright/test";
 import {randomUUID} from "node:crypto";
 import pg from "pg";
 
+import {getMailLink} from "../fixtures/mailpit";
+
 const {Client} = pg;
 
 const origin = "http://127.0.0.1:3100";
@@ -197,6 +199,33 @@ test("registration creates an unprivileged account", async ({request}) => {
         );
 
         expect(await sessionResponse.json()).toBeNull();
+
+        const verificationLink = await getMailLink(
+            email,
+            "/api/auth/verify-email"
+        );
+
+        const verificationResponse = await request.get(
+            verificationLink
+        );
+
+        expect(verificationResponse.ok()).toBe(true);
+
+        const verifiedUser = await db.query(
+            `SELECT "emailVerified"
+             FROM "users"
+             WHERE "id" = $1`,
+            [user.id]
+        );
+
+        expect(verifiedUser.rows[0].emailVerified)
+            .toBe(true);
+
+        const afterVerification = await request.get(
+            "/api/auth/get-session"
+        );
+
+        expect(await afterVerification.json()).toBeNull();
 
     } finally {
         try {

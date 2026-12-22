@@ -42,6 +42,19 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     env:
       DATABASE_URL: "postgresql://plugin_central_test:ci_test_password@127.0.0.1:5432/plugin_central_test?schema=public"
       BETTER_AUTH_URL: "http://127.0.0.1:3100"
@@ -106,5 +119,5 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run browser tests
-        run: npm run test:e2e
+      - name: Run browser and email authentication tests
+        run: npm run test:e2e:all

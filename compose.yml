@@ -29,5 +29,23 @@ services:
 
     shm_size: 128mb
 
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+    environment:
+      MP_MAX_MESSAGES: 500
+
+    healthcheck:
+      test: [ "CMD", "/mailpit", "readyz" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres_data:
