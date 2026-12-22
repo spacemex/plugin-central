@@ -1,27 +1,18 @@
 "use client";
 
-import {useState, type FormEvent} from "react";
-import Link from "next/link";
+import {useState, type SyntheticEvent} from 'react';
+import Link from 'next/link';
 
-import {
-    Eye,
-    EyeOff,
-    LoaderCircle,
-    CheckCircle2,
-} from "lucide-react";
+import {Eye, EyeOff, LoaderCircle, CheckCircle2} from 'lucide-react';
 
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import {authClient} from "@/lib/auth/client";
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
 
-import {
-    validateRegistration,
-    normalizeEmail,
-    USERNAME_MAX_LENGTH,
-    PASSWORD_MAX_LENGTH,
-} from "@/lib/auth/validation";
+import {authClient} from '@/lib/auth/client';
 
-const labelClass = "mb-2 block text-sm font-medium";
+import {validateRegistration, normalizeEmail, USERNAME_MAX_LENGTH, PASSWORD_MAX_LENGTH} from '@/lib/auth/validation';
+
+const labelClass = 'mb-2 block text-sm font-medium';
 
 export function SignUpForm() {
     const [pending, setPending] = useState(false);
@@ -29,7 +20,7 @@ export function SignUpForm() {
     const [submitted, setSubmitted] = useState(false);
     const [errors, setErrors] = useState<string[]>([]);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (pending) {
@@ -44,12 +35,7 @@ export function SignUpForm() {
         const email = normalizeEmail(String(form.get("email") ?? ""));
         const password = String(form.get("password") ?? "");
         const confirmPassword = String(form.get("confirmPassword") ?? "");
-        const validationErrors = validateRegistration({
-            username,
-            email,
-            password,
-            confirmPassword,
-        });
+        const validationErrors = validateRegistration({username, email, password, confirmPassword});
 
         if (validationErrors.length > 0) {
             setErrors(validationErrors);
@@ -59,15 +45,11 @@ export function SignUpForm() {
         setPending(true);
 
         try {
-            const {error} = await authClient.signUp.email({
-                name: username,
-                username,
-                email,
-                password,
-            });
+            const {error} = await authClient.signUp.email({name: username, username, email, password});
 
             if (error) {
-                setErrors([error.status === 429 ? "Too many attempts. Try again shortly." : "Unable to register. Check your details or try another username.",]);
+                setErrors([error.status === 429 ? "Too many attempts. Try again shortly."
+                    : "Unable to register. Check your details or try another username.",]);
                 return;
             }
 
@@ -82,39 +64,24 @@ export function SignUpForm() {
     if (submitted) {
         return (
             <div className="space-y-5 text-center">
-                <CheckCircle2
-                    size={48}
-                    className="mx-auto text-success"
-                    aria-hidden="true"
-                />
-
+                <CheckCircle2 size={48} className="mx-auto text-success" aria-hidden="true"/>
                 <h2 className="text-2xl font-semibold">
                     Registration submitted
                 </h2>
-
                 <p className="text-sm text-muted">
                     If a new account was created,
                     a verification email will be sent
                     to the address you provided.
                 </p>
-
                 <p className="text-sm text-muted">
                     Open the verification link before
                     signing in to your account.
                 </p>
-
-                <Link
-                    href="/verify-email"
-                    className="block text-sm font-medium
-               text-primary hover:underline"
-                >
+                <Link href="/verify-email" className="block text-sm font-medium text-primary hover:underline">
                     Resend verification email
                 </Link>
-
-                <Link
-                    href="/sign-in"
-                    className="inline-flex rounded-lg px-4 py-2 font-medium text-primary hover:underline"
-                >
+                <Link href="/sign-in"
+                      className="inline-flex rounded-lg px-4 py-2 font-medium text-primary hover:underline">
                     Continue to sign in
                 </Link>
             </div>
@@ -122,17 +89,10 @@ export function SignUpForm() {
     }
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            noValidate
-            aria-label="Registration"
-            className="flex flex-col gap-5"
-        >
+        <form onSubmit={handleSubmit} noValidate aria-label="Registration" className="flex flex-col gap-5">
             {errors.length > 0 && (
                 <div
-                    role="alert"
-                    className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
-                >
+                    role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
                     <ul className="list-disc space-y-1 pl-5">
                         {errors.map((error) => (
                             <li key={error}>{error}</li>
@@ -140,19 +100,11 @@ export function SignUpForm() {
                     </ul>
                 </div>
             )}
-
-            <fieldset
-                disabled={pending}
-                className="flex min-w-0 flex-col gap-5"
-            >
+            <fieldset disabled={pending} className="flex min-w-0 flex-col gap-5">
                 <div>
-                    <label
-                        htmlFor="username"
-                        className={labelClass}
-                    >
+                    <label htmlFor="username" className={labelClass}>
                         Username
                     </label>
-
                     <Input
                         id="username"
                         name="username"
@@ -164,23 +116,14 @@ export function SignUpForm() {
                         aria-describedby="username-help"
                         required
                     />
-
-                    <p
-                        id="username-help"
-                        className="mt-2 text-xs text-muted"
-                    >
+                    <p id="username-help" className="mt-2 text-xs text-muted">
                         3–30 letters, numbers or underscores.
                     </p>
                 </div>
-
                 <div>
-                    <label
-                        htmlFor="email"
-                        className={labelClass}
-                    >
+                    <label htmlFor="email" className={labelClass}>
                         Email address
                     </label>
-
                     <Input
                         id="email"
                         name="email"
@@ -191,15 +134,10 @@ export function SignUpForm() {
                         required
                     />
                 </div>
-
                 <div>
-                    <label
-                        htmlFor="password"
-                        className={labelClass}
-                    >
+                    <label htmlFor="password" className={labelClass}>
                         Password
                     </label>
-
                     <div className="relative">
                         <Input
                             id="password"
@@ -212,39 +150,25 @@ export function SignUpForm() {
                             className="pr-12 custom-password-toggle"
                             required
                         />
-
                         <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            onClick={() =>
-                                setShowPassword((value) => !value)
-                            }
-                            aria-label={
-                                showPassword ? "Hide passwords" : "Show passwords"
-                            }
+                            onClick={() => setShowPassword((value) => !value)}
+                            aria-label={showPassword ? "Hide passwords" : "Show passwords"}
                             className="absolute right-0 top-0"
                         >
                             {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
                         </Button>
                     </div>
-
-                    <p
-                        id="password-help"
-                        className="mt-2 text-xs text-muted"
-                    >
+                    <p id="password-help" className="mt-2 text-xs text-muted">
                         Use at least 12 characters.
                     </p>
                 </div>
-
                 <div>
-                    <label
-                        htmlFor="confirm-password"
-                        className={labelClass}
-                    >
+                    <label htmlFor="confirm-password" className={labelClass}>
                         Confirm password
                     </label>
-
                     <Input
                         id="confirm-password"
                         name="confirmPassword"
@@ -256,32 +180,14 @@ export function SignUpForm() {
                         required
                     />
                 </div>
-
-                <Button
-                    type="submit"
-                    size="lg"
-                    className="w-full"
-                    disabled={pending}
-                >
-                    {pending && (
-                        <LoaderCircle
-                            size={18}
-                            className="animate-spin"
-                            aria-hidden="true"
-                        />
-                    )}
-
+                <Button type="submit" size="lg" className="w-full" disabled={pending}>
+                    {pending && (<LoaderCircle size={18} className="animate-spin" aria-hidden="true"/>)}
                     {pending ? "Creating account..." : "Create account"}
                 </Button>
             </fieldset>
-
             <p className="border-t border-border/50 pt-5 text-center text-sm text-muted">
                 Already have an account?{" "}
-
-                <Link
-                    href="/sign-in"
-                    className="font-medium text-primary hover:underline"
-                >
+                <Link href="/sign-in" className="font-medium text-primary hover:underline">
                     Sign in
                 </Link>
             </p>
