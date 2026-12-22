@@ -1,20 +1,21 @@
 "use client";
 
-import {useRef, useState} from "react";
-import Link from "next/link";
-import Form from "next/form";
-import {usePathname} from "next/navigation";
-import {AccountMenu} from "@/components/auth/account-menu";
+import {useRef, useState} from 'react';
 
-import {
-    Puzzle, Compass, Box, Upload, Search, Menu, X,
-} from "lucide-react";
+import Link from 'next/link';
+import Form from 'next/form';
+import {usePathname} from 'next/navigation';
 
-import {Button} from "@/components/ui/button";
-import {Input} from "@/components/ui/input";
-import {Island} from "@/components/ui/island";
-import {ThemeSwitcher} from "@/components/ui/theme-switcher";
-import {cn} from "@/lib/utils";
+import {AccountMenu} from '@/components/auth/account-menu';
+
+import {Puzzle, Compass, Box, Upload, Search, Menu, X} from 'lucide-react';
+
+import {Button} from '@/components/ui/button';
+import {Input} from '@/components/ui/input';
+import {Island} from '@/components/ui/island';
+import {ThemeSwitcher} from '@/components/ui/theme-switcher';
+
+import {cn} from '@/lib/utils';
 
 const navigation = [
     {
@@ -36,18 +37,13 @@ const navigation = [
         label: "Publish",
         href: "/publish",
         icon: Upload,
-    },
+    }
 ] as const;
 
 export function Navbar() {
     const pathname = usePathname();
 
-    return (
-        <NavbarContent
-            key={pathname}
-            pathname={pathname}
-        />
-    );
+    return (<NavbarContent key={pathname} pathname={pathname}/>);
 }
 
 function NavbarContent({pathname}: { pathname: string }) {
@@ -68,40 +64,26 @@ function NavbarContent({pathname}: { pathname: string }) {
                 }
             }}
         >
-            <Island
-                padding="sm"
-                className="flex flex-col gap-3"
-            >
-                {/* Branding and desktop actions */}
+            <Island padding="sm" className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-3">
-
                     <Link
                         href="/"
                         onClick={closeMenu}
                         aria-current={pathname === "/" ? "page" : undefined}
                         className="flex min-w-0 items-center gap-3"
                     >
-                        <div className="flex size-10 shrink-0 items-center justify-center
-                                        rounded-xl bg-primary text-primary-foreground">
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary
+                        text-primary-foreground">
                             <Puzzle size={23} aria-hidden="true"/>
                         </div>
-
                         <span className="truncate text-lg font-bold">
                             Plugin Central
                         </span>
                     </Link>
-
-                    {/* Desktop controls */}
                     <div className="hidden items-center gap-3 lg:flex">
                         <ThemeSwitcher compact/>
-
-                        <AccountMenu
-                            active={pathname === "/sign-in"}
-                            onNavigate={closeMenu}
-                        />
+                        <AccountMenu active={pathname === "/sign-in"} onNavigate={closeMenu}/>
                     </div>
-
-                    {/* Mobile menu toggle */}
                     <Button
                         ref={menuButtonRef}
                         variant="secondary"
@@ -115,8 +97,6 @@ function NavbarContent({pathname}: { pathname: string }) {
                         {menuOpen ? <X size={20} aria-hidden="true"/> : <Menu size={20} aria-hidden="true"/>}
                     </Button>
                 </div>
-
-                {/* Navigation and search */}
                 <div
                     id="main-navigation"
                     className={cn(
@@ -125,13 +105,9 @@ function NavbarContent({pathname}: { pathname: string }) {
                         menuOpen ? "flex" : "hidden"
                     )}
                 >
-                    <nav
-                        aria-label="Main navigation"
-                        className="flex flex-col gap-1 sm:flex-row sm:flex-wrap"
-                    >
+                    <nav aria-label="Main navigation" className="flex flex-col gap-1 sm:flex-row sm:flex-wrap">
                         {navigation.map((item) => {
                             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-
                             const Icon = item.icon;
 
                             return (
@@ -148,18 +124,12 @@ function NavbarContent({pathname}: { pathname: string }) {
                                         active ? "bg-surface text-primary" : "text-muted hover:bg-surface hover:text-foreground"
                                     )}
                                 >
-                                    <Icon
-                                        size={17}
-                                        aria-hidden="true"
-                                    />
-
+                                    <Icon size={17} aria-hidden="true"/>
                                     {item.label}
                                 </Link>
                             );
                         })}
                     </nav>
-
-                    {/* Global search */}
                     <Form
                         action="/discover"
                         role="search"
@@ -173,7 +143,6 @@ function NavbarContent({pathname}: { pathname: string }) {
                                 aria-hidden="true"
                                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
                             />
-
                             <Input
                                 name="q"
                                 type="search"
@@ -183,22 +152,14 @@ function NavbarContent({pathname}: { pathname: string }) {
                                 className="pl-10"
                             />
                         </div>
-
-                        <Button
-                            type="submit" variant="secondary" size="icon" aria-label="Submit search"
-                        >
+                        <Button type="submit" variant="secondary" size="icon" aria-label="Submit search">
                             <Search size={17} aria-hidden="true"/>
                         </Button>
                     </Form>
-
-                    {/* Mobile controls */}
                     <div
                         className="flex flex-wrap items-center justify-between gap-3 border-t border-border/50 pt-3 lg:hidden">
                         <ThemeSwitcher compact/>
-                        <AccountMenu
-                            active={pathname === "/sign-in"}
-                            onNavigate={closeMenu}
-                        />
+                        <AccountMenu active={pathname === "/sign-in"} onNavigate={closeMenu}/>
                     </div>
                 </div>
             </Island>
