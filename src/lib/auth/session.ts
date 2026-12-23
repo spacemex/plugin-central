@@ -6,13 +6,15 @@ import {redirect} from "next/navigation";
 import {getAuth} from "@/lib/auth";
 import {getPrisma} from "@/lib/db";
 
-export async function getCurrentAccount() {
+export async function getAccountState() {
     const authentication = await getAuth().api.getSession({
         headers: await headers(),
     });
 
     if (!authentication) {
-        return null;
+        return {
+            status: "guest",
+        } as const;
     }
 
     const session = await getPrisma().session.findFirst({
@@ -27,6 +29,7 @@ export async function getCurrentAccount() {
         select: {
             id: true,
             expiresAt: true,
+
             user: {
                 select: {
                     id: true,
@@ -46,15 +49,35 @@ export async function getCurrentAccount() {
         },
     });
 
-    if (!session || session.user.banned || !session.user.emailVerified) {
-        return null;
+    if (!session) {
+        return {
+            status: "guest",
+        } as const;
+    }
+
+    if (session.user.banned || !session.user.emailVerified) {
+        return {
+            status: "restricted",
+        } as const;
     }
 
     return {
-        sessionId: session.id,
-        expiresAt: session.expiresAt,
-        user: session.user,
-    };
+        status: "authenticated",
+
+        account: {
+            sessionId: session.id,
+            expiresAt: session.expiresAt,
+            user: session.user,
+        },
+    } as const;
+}
+
+export async function getCurrentAccount() {
+    const state = await getAccountState();
+
+    return state.status === "authenticated"
+        ? state.account
+        : null;
 }
 
 export async function requireAccount() {
@@ -67,4 +90,6 @@ export async function requireAccount() {
     return account;
 }
 
-export type CurrentAccount = NonNullable<Awaited<ReturnType<typeof getCurrentAccount>>>;
+export type CurrentAccount = NonNullable<
+    Awaited<ReturnType<typeof getCurrentAccount>>
+>;

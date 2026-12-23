@@ -108,3 +108,19 @@ export function hasAllPermissions(actor: PermissionActor | null, permissions: re
 export function canModerateUser(actor: PermissionActor, targetRole: StaffRole): boolean {
     return (hasPermission(actor, Permission.USER_MODERATE) && roleRanks[actor.role] > roleRanks[targetRole]);
 }
+
+export interface IdentifiedPermissionActor extends PermissionActor {
+    id: string;
+}
+
+export function canManageProject(actor: IdentifiedPermissionActor | null, ownerId: string): boolean {
+    if (!actor || actor.banned) {
+        return false;
+    }
+
+    if (hasPermission(actor, Permission.PROJECT_MANAGE_ANY)) {
+        return true;
+    }
+
+    return (actor.id === ownerId && hasPermission(actor, Permission.PROJECT_MANAGE_OWN));
+}

@@ -5,6 +5,8 @@ import {randomUUID} from "node:crypto";
 import {hashPassword} from "better-auth/crypto";
 import pg from "pg";
 
+import type {StaffRole} from "@/generated/prisma/enums";
+
 const {Client} = pg;
 
 export {expect} from "@playwright/test";
@@ -18,6 +20,12 @@ export interface TestAccount {
     setVerified: (verified: boolean) => Promise<void>;
     setBanned: (banned: boolean) => Promise<void>;
     expireSessions: () => Promise<void>;
+    setPrivileges: (
+        role: StaffRole,
+        isVip?: boolean
+    ) => Promise<void>;
+
+    createDraftProject: () => Promise<string>;
 }
 
 export const test = base.extend<{
@@ -53,6 +61,8 @@ export const test = base.extend<{
         const username = `login_${suffix}`;
         const email = `${suffix}@example.invalid`;
         const password = `TestPassword_${randomUUID()}`;
+        const draftProjectId = `auth-project-${id}`;
+        const draftProjectSlug = `auth-project-${suffix}`;
 
         let created = false;
 
@@ -134,10 +144,53 @@ export const test = base.extend<{
                         [id]
                     );
                 },
+
+                setPrivileges: async (role, isVip = false) => {
+                    await db.query(
+                        `UPDATE "users"
+                         SET "role"      = $2,
+                             "isVip"     = $3,
+                             "updatedAt" = NOW()
+                         WHERE "id" = $1`,
+                        [id, role, isVip]
+                    );
+                },
+
+                createDraftProject: async () => {
+                    await db.query(
+                        `INSERT INTO "projects"
+                         ("id",
+                          "ownerId",
+                          "name",
+                          "slug",
+                          "summary",
+                          "type",
+                          "status",
+                          "updatedAt")
+                         VALUES ($1, $2, $3, $4, $5, 'PLUGIN', 'DRAFT', NOW()) ON CONFLICT ("id") DO NOTHING`,
+                        [
+                            draftProjectId,
+                            id,
+                            "Authorization Test Project",
+                            draftProjectSlug,
+                            "Temporary project used for ownership tests.",
+                        ]
+                    );
+
+                    return draftProjectSlug;
+                },
             });
         } finally {
             try {
                 if (created) {
+                    await db.query(
+                        `DELETE
+                         FROM "projects"
+                         WHERE "id" = $1
+                           AND "ownerId" = $2`,
+                        [draftProjectId, id]
+                    );
+
                     await db.query(
                         `DELETE
                          FROM "users"

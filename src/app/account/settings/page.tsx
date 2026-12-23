@@ -9,6 +9,11 @@ import {Badge} from "@/components/ui/badge";
 import {ProfileForm} from "@/components/users/profile-form";
 import {ChangePasswordForm} from "@/components/auth/change-password-form";
 
+import {
+    Permission,
+    hasPermission,
+} from "@/lib/auth/permissions";
+
 import {requireAccount} from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -71,6 +76,18 @@ async function SettingsContent() {
                         <ShieldCheck size={17} aria-hidden="true"/>
                         Account security
                     </Link>
+
+                    {hasPermission(user, Permission.USER_MODERATE) && (
+                        <Link
+                            href="/staff"
+                            className="inline-flex items-center gap-2 rounded-xl
+                   bg-surface px-4 py-3 text-sm font-medium
+                   hover:bg-surface-hover"
+                        >
+                            <ShieldCheck size={17} aria-hidden="true"/>
+                            Staff workspace
+                        </Link>
+                    )}
                 </div>
             </Island>
 

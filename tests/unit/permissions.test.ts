@@ -8,6 +8,7 @@ import {
     canModerateUser,
     getPermissions,
     type PermissionActor,
+    canManageProject
 } from "@/lib/auth/permissions.ts";
 
 import type {StaffRole,} from "@/generated/prisma/enums.ts";
@@ -161,4 +162,90 @@ test("only SuperAdmins can change the commission", () => {
             role === "SUPER_ADMIN"
         );
     }
+});
+
+test("guests cannot manage projects", () => {
+    assert.equal(
+        canManageProject(null, "owner-1"),
+        false
+    );
+});
+
+test("users can manage their own projects", () => {
+    const actor = {
+        ...createActor(),
+        id: "owner-1",
+    };
+
+    assert.equal(
+        canManageProject(actor, "owner-1"),
+        true
+    );
+});
+
+test("users cannot manage another user's project", () => {
+    const actor = {
+        ...createActor(),
+        id: "owner-1",
+    };
+
+    assert.equal(
+        canManageProject(actor, "owner-2"),
+        false
+    );
+});
+
+test("VIP does not bypass project ownership", () => {
+    const actor = {
+        ...createActor("USER", {
+            isVip: true,
+        }),
+        id: "owner-1",
+    };
+
+    assert.equal(
+        canManageProject(actor, "owner-2"),
+        false
+    );
+});
+
+test("moderators cannot manage arbitrary projects", () => {
+    const actor = {
+        ...createActor("MOD"),
+        id: "owner-1",
+    };
+
+    assert.equal(
+        canManageProject(actor, "owner-2"),
+        false
+    );
+});
+
+test("administrators can manage arbitrary projects", () => {
+    for (const role of ["ADMIN", "SUPER_ADMIN"] as const) {
+        const actor = {
+            ...createActor(role),
+            id: "owner-1",
+        };
+
+        assert.equal(
+            canManageProject(actor, "owner-2"),
+            true
+        );
+    }
+});
+
+test("banned accounts cannot manage their own projects", () => {
+    const actor = {
+        ...createActor("SUPER_ADMIN", {
+            banned: true,
+            isVip: true,
+        }),
+        id: "owner-1",
+    };
+
+    assert.equal(
+        canManageProject(actor, "owner-1"),
+        false
+    );
 });
