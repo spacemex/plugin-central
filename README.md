@@ -164,6 +164,45 @@ scoped permissions, expiration, and revocation.
 Authentication and authorization enforcement are planned
 for Phase 4.
 
+### User Profiles and Account Settings
+
+Public user profiles are available at:
+
+    /users/[username]
+
+Profiles display:
+
+- Username and display username
+- Profile picture
+- Join date
+- Published projects
+- Creator download and like statistics
+
+Authenticated users can manage their accounts at:
+
+    /account/settings
+
+Account settings support:
+
+- Display username capitalization changes
+- Supported external profile picture URLs
+- Profile picture removal
+- Private account information
+- Password changes
+
+Permanent usernames cannot be changed.
+
+Profile mutations are validated on the authentication
+server, including checks for banned accounts.
+
+Changing a password requires the existing password and
+revokes all other active sessions.
+
+Uploaded profile pictures will be implemented with the
+file storage infrastructure in Phase 6.
+
+Email changes and account deletion remain disabled.
+
 ### Project Architecture
 
 Projects support plugins and mods, multiple releases,

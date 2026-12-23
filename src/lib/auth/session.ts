@@ -39,6 +39,8 @@ export async function getCurrentAccount() {
                     isVip: true,
                     banned: true,
                     banExpires: true,
+                    image: true,
+                    createdAt: true,
                 },
             },
         },

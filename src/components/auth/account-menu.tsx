@@ -6,7 +6,9 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 
 import {UserRound, ChevronDown, LogIn, LogOut, LoaderCircle, ShieldCheck} from 'lucide-react';
+import {Settings} from "lucide-react";
 
+import {UserAvatar} from "@/components/users/user-avatar";
 import {Button} from '@/components/ui/button';
 
 import {authClient} from "@/lib/auth/client";
@@ -97,10 +99,10 @@ export function AccountMenu({active = false, onNavigate}: AccountMenuProps) {
                 aria-label="Account menu"
                 className="flex h-11 cursor-pointer list-none items-center gap-2 rounded-xl bg-surface px-3 text-sm
                 font-medium hover:bg-surface-hover [&::-webkit-details-marker]:hidden">
-                <span
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                    <UserRound size={17} aria-hidden="true"/>
-                </span>
+                <UserAvatar
+                    image={session.user.image}
+                    size={28}
+                />
                 <span className="max-w-32 truncate">
                     {displayName}
                 </span>
@@ -121,6 +123,25 @@ export function AccountMenu({active = false, onNavigate}: AccountMenuProps) {
                         {error}
                     </p>
                 )}
+                {session.user.username && (
+                    <Link
+                        href={`/users/${session.user.username}`}
+                        onClick={onNavigate}
+                        className="mt-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-surface"
+                    >
+                        <UserRound size={17} aria-hidden="true"/>
+                        View profile
+                    </Link>
+                )}
+
+                <Link
+                    href="/account/settings"
+                    onClick={onNavigate}
+                    className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-surface"
+                >
+                    <Settings size={17} aria-hidden="true"/>
+                    Account settings
+                </Link>
                 <Link href="/account/security" onClick={onNavigate}
                       className="mt-3 flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium hover:bg-surface">
                     <ShieldCheck size={17} aria-hidden="true"/>

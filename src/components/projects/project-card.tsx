@@ -2,10 +2,13 @@ import {
     Box, Puzzle, Download, Heart,
 } from "lucide-react";
 
+import Link from "next/link";
+
 import {Island} from "@/components/ui/island";
 import {Badge} from "@/components/ui/badge";
 
 export interface ProjectCardProps {
+    authorUsername?: string;
     name: string;
     author: string;
     summary: string;
@@ -26,7 +29,7 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
     currency: "USD",
 });
 
-export function ProjectCard({name, author, summary, downloads, likes, tags = [], type, price = 0,}: ProjectCardProps) {
+export function ProjectCard({authorUsername, name, author, summary, downloads, likes, tags = [], type, price = 0}: ProjectCardProps) {
     const isPlugin = type === "plugin";
     const isPremium = isPlugin && price > 0;
     const ProjectIcon = isPlugin ? Puzzle : Box;
@@ -52,7 +55,17 @@ export function ProjectCard({name, author, summary, downloads, likes, tags = [],
                     </h3>
 
                     <p className="line-clamp-1 wrap-anywhere text-sm text-muted">
-                        by {author}
+                        by{" "}
+                        {authorUsername ? (
+                            <Link
+                                href={`/users/${encodeURIComponent(authorUsername)}`}
+                                className="hover:text-primary hover:underline"
+                            >
+                                {author}
+                            </Link>
+                        ) : (
+                            author
+                        )}
                     </p>
 
                     <div className="mt-2 flex flex-wrap gap-2">

@@ -14,6 +14,11 @@ import {
     type ProjectSort,
 } from "./filters";
 
+import {
+    isValidUsername,
+    normalizeUsername,
+} from "@/lib/auth/validation";
+
 const projectCardSelect = {
     slug: true,
     name: true,
@@ -113,6 +118,7 @@ function toPublicProject(project: ProjectRecord): PublicProject {
         tags: project.tags.map(
             ({tag}) => tag.name
         ),
+        authorUsername: project.owner.username ?? undefined,
     };
 }
 
@@ -230,4 +236,93 @@ export async function getFeaturedProjects():
     });
 
     return records.map(toPublicProject);
+}
+
+
+export async function getPublicProfile(
+    requestedUsername: string
+) {
+    await connection();
+
+    const username = normalizeUsername(requestedUsername);
+
+    if (!isValidUsername(username)) {
+        return null;
+    }
+
+    const prisma = getPrisma();
+
+    return prisma.$transaction(async (tx) => {
+        const user = await tx.user.findUnique({
+            where: {
+                username,
+                banned: false,
+            },
+
+            select: {
+                id: true,
+                username: true,
+                displayUsername: true,
+                name: true,
+                image: true,
+                createdAt: true,
+            },
+        });
+
+        if (!user || !user.username) {
+            return null;
+        }
+
+        const where: Prisma.ProjectWhereInput = {
+            ownerId: user.id,
+            status: "PUBLISHED",
+        };
+
+        const [records, statistics, likes] =
+            await Promise.all([
+                tx.project.findMany({
+                    where,
+                    select: projectCardSelect,
+                    orderBy: projectOrderBy.newest,
+                    take: 12,
+                }),
+
+                tx.project.aggregate({
+                    where,
+                    _count: {
+                        _all: true,
+                    },
+                    _sum: {
+                        downloadCount: true,
+                    },
+                }),
+
+                tx.projectLike.count({
+                    where: {
+                        project: {
+                            is: where,
+                        },
+                    },
+                }),
+            ]);
+
+        return {
+            username: user.username,
+            displayName:
+                user.displayUsername ??
+                user.username,
+
+            image: user.image,
+            createdAt: user.createdAt,
+
+            projectCount: statistics._count._all,
+            downloadCount:
+                statistics._sum.downloadCount ?? 0n,
+            likeCount: likes,
+
+            projects: records.map(toPublicProject),
+        };
+    }, {
+        isolationLevel: "RepeatableRead",
+    });
 }

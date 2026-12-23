@@ -1,8 +1,7 @@
 import {betterAuth} from "better-auth";
 import {prismaAdapter} from "better-auth/adapters/prisma";
 import {username} from "better-auth/plugins";
-import {createAuthMiddleware, APIError,} from "better-auth/api";
-
+import {createAuthMiddleware, APIError, getSessionFromCtx} from "better-auth/api";
 import {
     isValidUsername,
     isValidEmail,
@@ -15,6 +14,7 @@ import {
     PASSWORD_MAX_LENGTH,
 } from "./validation";
 
+import {validateProfile} from "@/lib/users/validation";
 import {sendEmail} from "@/lib/email/mailer";
 
 import type {PrismaClient,} from "@/generated/prisma/client";
@@ -172,6 +172,16 @@ export function createAuth(prisma: PrismaClient) {
                     window: 60,
                     max: 5,
                 },
+
+                "/update-user": {
+                    window: 60,
+                    max: 10,
+                },
+
+                "/change-password": {
+                    window: 60,
+                    max: 5,
+                },
             },
         },
         advanced: {
@@ -184,6 +194,104 @@ export function createAuth(prisma: PrismaClient) {
         },
         hooks: {
             before: createAuthMiddleware(async (ctx) => {
+
+                if (ctx.path === "/update-user" || ctx.path === "/change-password") {
+                    const authentication = await getSessionFromCtx(ctx);
+
+                    if (!authentication) {
+                        throw new APIError("UNAUTHORIZED", {
+                            message: "Authentication is required.",
+                        });
+                    }
+
+                    const user = await prisma.user.findUnique({
+                        where: {
+                            id: authentication.user.id,
+                        },
+                        select: {
+                            username: true,
+                            banned: true,
+                            emailVerified: true,
+                        },
+                    });
+
+                    if (!user || user.banned || !user.emailVerified) {
+                        throw new APIError("FORBIDDEN", {
+                            message: "This account cannot be modified.",
+                        });
+                    }
+
+                    if (ctx.path === "/update-user") {
+                        const displayUsername = ctx.body?.displayUsername;
+                        const image = ctx.body?.image;
+
+                        if (
+                            !user.username ||
+                            typeof displayUsername !== "string" ||
+                            typeof image !== "string"
+                        ) {
+                            throw new APIError("BAD_REQUEST", {
+                                message: "Invalid profile information.",
+                            });
+                        }
+
+                        const errors = validateProfile(
+                            user.username,
+                            displayUsername,
+                            image
+                        );
+
+                        if (errors.length > 0) {
+                            throw new APIError("BAD_REQUEST", {
+                                message: errors.join(" "),
+                            });
+                        }
+
+                        return {
+                            context: {
+                                ...ctx,
+                                body: {
+                                    name: displayUsername,
+                                    displayUsername,
+                                    image,
+                                },
+                            },
+                        };
+                    }
+
+                    const currentPassword = ctx.body?.currentPassword;
+                    const newPassword = ctx.body?.newPassword;
+
+                    if (
+                        typeof currentPassword !== "string" ||
+                        !currentPassword ||
+                        currentPassword.length > PASSWORD_MAX_LENGTH ||
+                        typeof newPassword !== "string" ||
+                        !isValidPassword(newPassword)
+                    ) {
+                        throw new APIError("BAD_REQUEST", {
+                            message: "Invalid password information.",
+                        });
+                    }
+
+                    if (currentPassword === newPassword) {
+                        throw new APIError("BAD_REQUEST", {
+                            message: "Choose a different password.",
+                        });
+                    }
+
+                    return {
+                        context: {
+                            ...ctx,
+                            body: {
+                                currentPassword,
+                                newPassword,
+                                revokeOtherSessions: true,
+                            },
+                        },
+                    };
+                }
+
                 if (ctx.path !== "/sign-up/email") {
                     return;
                 }
@@ -222,6 +330,7 @@ export function createAuth(prisma: PrismaClient) {
                 };
             }),
         },
+
         databaseHooks: {
             session: {
                 create: {
