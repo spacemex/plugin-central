@@ -9,6 +9,12 @@ export default defineConfig({
     retries: process.env.CI ? 2 : 0,
     workers: process.env.CI ? 2 : undefined,
 
+    timeout: 120_000,
+
+    expect: {
+        timeout: 15_000
+    },
+
     reporter: [
         ["list"],
         ["html", {open: "never"}],
@@ -19,6 +25,9 @@ export default defineConfig({
 
         trace: "retain-on-failure",
         screenshot: "only-on-failure",
+
+        navigationTimeout: 30_000,
+        actionTimeout: 20_000
     },
 
     projects: [

@@ -68,7 +68,7 @@ async function SecurityContent() {
                         <ShieldCheck size={26} aria-hidden="true"/>
                     </div>
                     <h1 className="text-2xl font-bold sm:text-3xl">
-                        Account Security
+                        Account security
                     </h1>
                 </div>
                 <p className="mt-3 text-sm text-muted">
@@ -97,7 +97,7 @@ async function SecurityContent() {
                         const DeviceIcon = device.mobile ? Smartphone : Monitor;
 
                         return (
-                            <article key={s.id} data-testid="sessions-row" data-session-id={s.id}
+                            <article key={s.id} data-testid="session-row" data-session-id={s.id}
                                      className="rounded-xl border border-border bg-background p-4">
                                 <div className="flex flex-wrap items-start gap-3">
                                     <div
